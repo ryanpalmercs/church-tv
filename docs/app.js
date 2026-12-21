@@ -3,11 +3,11 @@
 
   const C = window.TV_CONFIG;
   const params = new URLSearchParams(location.search);
-  // ?view=week | upcoming | lobby, or a comma list to take turns on one screen: ?view=week,upcoming&rotate=30
+  // ?view=week | upcoming | lobby, or a comma list to take turns on one screen: ?view=week,upcoming&rotate=90
   const VIEWS = (params.get('view') || 'week').split(',').map(v => v.trim()).filter(v => ['week', 'upcoming', 'lobby'].includes(v));
   if (!VIEWS.length) VIEWS.push('week');
   const VIEW = VIEWS[0];                                   // the first view decides feed, theme and size
-  const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 30);
+  const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 90);
   let viewIdx = 0, fadeNext = false;
   const DEMO = params.has('demo');
   // The lobby always reads the public feed unless explicitly told otherwise.
