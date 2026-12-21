@@ -28,6 +28,9 @@
   .hdr img { height:84px; width:auto; display:block; }
   .hdr h1 { font-size:30px; color:var(--green); margin:18px 0 4px; letter-spacing:-.5px; }
   .hdr p { color:var(--muted); font-size:15px; }
+  .etitle { display:none; text-align:center; max-width:760px; margin:0 auto 26px; padding-top:6px; }
+  .etitle h2 { font-size:34px; font-weight:400; color:#14213d; letter-spacing:-.3px; }
+  .etitle i { display:block; width:56px; height:3px; background:#14213d; margin:14px auto 0; }
   .month { font-size:13px; font-weight:800; letter-spacing:1.5px; color:var(--orange); margin:14px 4px 0; }
   .month:first-child { margin-top:0; }
   .foot { max-width:760px; margin:28px auto 0; text-align:center; font-size:14px; color:var(--muted); display:none; }
@@ -38,6 +41,7 @@
 </head>
 <body>
 <header class="hdr"><img src="wordmark-color.png" alt="Park Baptist Church"><h1>Upcoming Events</h1><p>What's happening at Park Baptist Church</p></header>
+<div class="etitle" id="etitle"><h2></h2><i></i></div>
 <div class="list" id="list"></div>
 <div class="foot"><a href="https://www.parkbaptist.com/">&larr; Back to parkbaptist.com</a></div>
 <script src="config.js"></script>
@@ -47,6 +51,9 @@
   const C = window.TV_CONFIG, p = new URLSearchParams(location.search);
   const EMBED = p.has('embed');           // compact list for iframes; default is the full page
   if (!EMBED) document.body.classList.add('page');
+  // &title=Upcoming%20Events puts a heading at the top of the embed (embed mode only).
+  const TITLE = EMBED ? (p.get('title') || '').trim() : '';
+  if (TITLE) { const t = document.getElementById('etitle'); t.querySelector('h2').textContent = TITLE; t.style.display = 'block'; }
   const LIMIT = Number(p.get('limit')) || (EMBED ? 8 : 80);
   const DAYS = Number(p.get('days')) || (EMBED ? 90 : 365);
   const MONTH_LONG = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
