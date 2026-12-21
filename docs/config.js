@@ -11,7 +11,7 @@ window.TV_CONFIG = {
   // Weather (Open-Meteo, free, no key). Set to the church's location.
   weather: { lat: 39.7845, lon: -93.0735 },
 
-  footer: { label: 'Our Core Values:', text: 'Edit this line in config.js' },
+  footer: { label: '', text: 'Loving Christ. Transforming Our Community' },
 
   // Lobby / public screen (?view=lobby). It only ever reads public.json: events with the "Public" category.
   lobbyTheme: 'light',
