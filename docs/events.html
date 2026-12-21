@@ -33,6 +33,9 @@
   .etitle i { display:block; width:56px; height:3px; background:#14213d; margin:14px auto 0; }
   /* Embed: two columns when the frame is wide enough (one column on phones). &cols=1 forces one column. */
   @media (min-width:860px){ body.embed:not(.one) .list { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:1100px; } }
+  /* Embed on a phone-sized frame: only the first few events, plus a "See all events" link. &mobile=N changes the number. */
+  .more-mobile { display:none; }
+  @media (max-width:600px){ body.embed .ev.mx { display:none; } body.embed .more-mobile.on { display:block; } }
   .month { font-size:13px; font-weight:800; letter-spacing:1.5px; color:var(--orange); margin:14px 4px 0; }
   .month:first-child { margin-top:0; }
   .foot { max-width:760px; margin:28px auto 0; text-align:center; font-size:14px; color:var(--muted); display:none; }
@@ -45,6 +48,7 @@
 <header class="hdr"><img src="wordmark-color.png" alt="Park Baptist Church"><h1>Upcoming Events</h1><p>What's happening at Park Baptist Church</p></header>
 <div class="etitle" id="etitle"><h2></h2><i></i></div>
 <div class="list" id="list"></div>
+<div class="more more-mobile" id="moremobile"><a href="https://events.parkbaptist.com/events.html" target="_blank" rel="noopener">See all events &rarr;</a></div>
 <div class="foot"><a href="https://www.parkbaptist.com/">&larr; Back to parkbaptist.com</a></div>
 <script src="config.js"></script>
 <script src="demo.js"></script>
@@ -57,6 +61,7 @@
   // &title=Upcoming%20Events puts a heading at the top of the embed (embed mode only).
   const TITLE = EMBED ? (p.get('title') || '').trim() : '';
   if (TITLE) { const t = document.getElementById('etitle'); t.querySelector('h2').textContent = TITLE; t.style.display = 'block'; }
+  const MOBILE = Number(p.get('mobile')) || 5;     // events shown on a narrow (phone) frame in embed mode
   const LIMIT = Number(p.get('limit')) || (EMBED ? 8 : 80);
   const DAYS = Number(p.get('days')) || (EMBED ? 90 : 365);
   const MONTH_LONG = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
@@ -114,6 +119,9 @@
       body.append(el('div','s',sub.join('  \u00b7  ')));
       row.append(tile, body); list.append(row);
     });
+    const rows = list.querySelectorAll('.ev');
+    rows.forEach((r, i) => r.classList.toggle('mx', i >= MOBILE));
+    document.getElementById('moremobile').classList.toggle('on', rows.length > MOBILE);
   }
 
   async function tick() { try { render(await load()); } catch (err) { console.warn(err); if (!list.children.length) list.append(el('div','empty','Events are unavailable right now.')); } }
