@@ -43,6 +43,14 @@
     return new Date(y, m - 1, d, hh, mm);
   }
 
+  // An event that ends at 11:45 PM or later the same day has no real end time ("starts at 11 AM, rest of the day").
+  // In Outlook, set the end to 11:59 PM; the displays then say "from 11 AM" instead of showing the end.
+  function openEnded(e) {
+    return !e.allDay && !e.multiDay && e.end > e.start &&
+      e.end.toDateString() === e.start.toDateString() &&
+      (e.end.getHours() * 60 + e.end.getMinutes()) >= 23 * 60 + 45;
+  }
+
   function timeLabel(d, compact) {
     let h = d.getHours();
     const m = d.getMinutes();
@@ -306,7 +314,7 @@
       const body = el('div', 'agenda-body');
       body.append(titleNode(e, 'agenda-title'));
       const sub = [];
-      if (!e.allDay && startsToday && e.end > e.start) sub.push(`until ${timeLabel(e.end)}`);
+      if (!e.allDay && startsToday && e.end > e.start && !openEnded(e)) sub.push(`until ${timeLabel(e.end)}`);
       if (e.location) sub.push(e.location);
       if (e.multiDay) sub.push(`through ${DAY_LONG[e.lastDay.getDay()]}, ${MONTH_LONG[e.lastDay.getMonth()].slice(0, 3)} ${e.lastDay.getDate()}`);
       if (sub.length) body.append(el('div', 'agenda-sub', sub.join(' · ')));
@@ -355,6 +363,7 @@
   function lobbyWhen(e) {
     if (e.multiDay) return `${shortDate(e.firstDay)} – ${shortDate(e.lastDay)}`;
     if (e.allDay) return 'All day';
+    if (openEnded(e)) return `From ${timeLabel(e.start)}`;
     return e.end > e.start ? `${timeLabel(e.start)} – ${timeLabel(e.end)}` : timeLabel(e.start);
   }
 

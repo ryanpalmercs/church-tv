@@ -56,6 +56,7 @@
   const parse = s => { const [d,t='00:00']=s.split('T'); const [y,m,dd]=d.split('-').map(Number); const [h,mi]=t.split(':').map(Number); return new Date(y,m-1,dd,h,mi); };
   const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+  const openEnded = e => e.last <= e.first && e.en > e.s && e.en.toDateString() === e.s.toDateString() && (e.en.getHours()*60 + e.en.getMinutes()) >= 23*60+45;
   const time = d => { let h=d.getHours(), m=d.getMinutes(); const ap=h<12?'AM':'PM'; h=h%12||12; return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`; };
   const short = d => `${MON[d.getMonth()][0]}${MON[d.getMonth()].slice(1).toLowerCase()} ${d.getDate()}`;
   const color = ev => { for (const c of Object.keys(C.categories)) if ((ev.categories||[]).includes(c)) return C.categories[c]; return {color:C.defaultColorLight||C.defaultColor}; };
@@ -97,7 +98,7 @@
       body.append(el('div','t',e.title));
       const sub = [];
       if (e.last > e.first) sub.push(`${short(e.first)} \u2013 ${short(e.last)}`);
-      if (!e.allDay) sub.push(`${time(e.s)} \u2013 ${time(e.en)}`);
+      if (!e.allDay) sub.push(openEnded(e) ? `From ${time(e.s)}` : `${time(e.s)} \u2013 ${time(e.en)}`);
       else if (e.last <= e.first) sub.push('All day');
       if (e.location) sub.push(e.location);
       body.append(el('div','s',sub.join('  \u00b7  ')));
