@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-21T17:23:10.879Z",
+ "generatedAt": "2026-12-21T18:55:25.730Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
@@ -75,7 +75,8 @@
    "categories": [
     "Groups",
     "Public"
-   ]
+   ],
+   "location": "Sanctuary"
   },
   {
    "title": "Wednesday Bible Study",
@@ -127,7 +128,8 @@
    "categories": [
     "Groups",
     "Public"
-   ]
+   ],
+   "location": "Sanctuary"
   },
   {
    "title": "Wednesday Bible Study",
@@ -179,7 +181,8 @@
    "categories": [
     "Groups",
     "Public"
-   ]
+   ],
+   "location": "Sanctuary"
   },
   {
    "title": "AWANA",
@@ -264,7 +267,8 @@
    "categories": [
     "Groups",
     "Public"
-   ]
+   ],
+   "location": "Sanctuary"
   },
   {
    "title": "AWANA",
@@ -349,7 +353,8 @@
    "categories": [
     "Groups",
     "Public"
-   ]
+   ],
+   "location": "Sanctuary"
   },
   {
    "title": "AWANA",
