@@ -1,0 +1,133 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Park Baptist//Church TV//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VTIMEZONE
+TZID:Central Standard Time
+BEGIN:STANDARD
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:category-test-0@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Worship test
+DTSTART;TZID=Central Standard Time:20261221T140000
+DTEND;TZID=Central Standard Time:20261221T141500
+DESCRIPTION:Temporary event to create the Worship category. Delete after import.
+CATEGORIES:Worship
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-1@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Groups test
+DTSTART;TZID=Central Standard Time:20261221T141500
+DTEND;TZID=Central Standard Time:20261221T143000
+DESCRIPTION:Temporary event to create the Groups category. Delete after import.
+CATEGORIES:Groups
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-2@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Serve test
+DTSTART;TZID=Central Standard Time:20261221T143000
+DTEND;TZID=Central Standard Time:20261221T144500
+DESCRIPTION:Temporary event to create the Serve category. Delete after import.
+CATEGORIES:Serve
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-3@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Care test
+DTSTART;TZID=Central Standard Time:20261221T144500
+DTEND;TZID=Central Standard Time:20261221T150000
+DESCRIPTION:Temporary event to create the Care category. Delete after import.
+CATEGORIES:Care
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-4@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Staff test
+DTSTART;TZID=Central Standard Time:20261221T150000
+DTEND;TZID=Central Standard Time:20261221T151500
+DESCRIPTION:Temporary event to create the Staff category. Delete after import.
+CATEGORIES:Staff
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-5@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Closure test
+DTSTART;TZID=Central Standard Time:20261221T151500
+DTEND;TZID=Central Standard Time:20261221T153000
+DESCRIPTION:Temporary event to create the Closure category. Delete after import.
+CATEGORIES:Closure
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-6@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - AWANA test
+DTSTART;TZID=Central Standard Time:20261221T153000
+DTEND;TZID=Central Standard Time:20261221T154500
+DESCRIPTION:Temporary event to create the AWANA category. Delete after import.
+CATEGORIES:AWANA
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-7@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Missions test
+DTSTART;TZID=Central Standard Time:20261221T154500
+DTEND;TZID=Central Standard Time:20261221T160000
+DESCRIPTION:Temporary event to create the Missions category. Delete after import.
+CATEGORIES:Missions
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-8@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Personal test
+DTSTART;TZID=Central Standard Time:20261221T160000
+DTEND;TZID=Central Standard Time:20261221T161500
+DESCRIPTION:Temporary event to create the Personal category. Delete after import.
+CATEGORIES:Personal
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-9@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Public test
+DTSTART;TZID=Central Standard Time:20261221T161500
+DTEND;TZID=Central Standard Time:20261221T163000
+DESCRIPTION:Temporary event to create the Public category. Delete after import.
+CATEGORIES:Public
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:category-test-10@parkbaptist.com
+DTSTAMP:20261221T130000Z
+SUMMARY:DELETE ME - Hide from TV test
+DTSTART;TZID=Central Standard Time:20261221T163000
+DTEND;TZID=Central Standard Time:20261221T164500
+DESCRIPTION:Temporary event to create the Hide from TV category. Delete after import.
+CATEGORIES:Hide from TV
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

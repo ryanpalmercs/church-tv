@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Upcoming Events</title>
+<style>
+  /* Built to be embedded in an iframe on parkbaptist.com. Transparent background, scales to any width. */
+  :root { --green:#2b592d; --orange:#d87b29; --ink:#2f2f2f; --muted:#6b6b66; --line:#e3e0d6; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:transparent; padding:4px; }
+  .list { display:flex; flex-direction:column; gap:12px; max-width:760px; margin:0 auto; }
+  .ev { display:flex; gap:16px; align-items:center; background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 16px; }
+  .tile { flex:0 0 64px; text-align:center; background:var(--chip,var(--green)); color:#fff; border-radius:10px; padding:6px 0 7px; }
+  .tile.dark { color:#12290f; }
+  .tile .m { font-size:12px; font-weight:700; letter-spacing:1px; }
+  .tile .d { font-size:28px; font-weight:800; line-height:1.05; }
+  .tile .w { font-size:12px; font-weight:700; letter-spacing:1px; opacity:.9; }
+  .t { font-size:18px; font-weight:700; line-height:1.25; }
+  .s { font-size:14px; color:var(--muted); margin-top:2px; }
+  .empty { text-align:center; color:var(--muted); padding:24px 8px; }
+  .more { text-align:center; margin-top:14px; }
+  .more a { color:var(--green); font-weight:700; text-decoration:none; }
+  body.page { background:#f4f1ea; padding:0 12px 40px; }
+  .hdr { display:none; max-width:760px; margin:0 auto; padding:28px 4px 8px; }
+  body.page .hdr { display:block; }
+  .hdr img { height:84px; width:auto; display:block; }
+  .hdr h1 { font-size:30px; color:var(--green); margin:18px 0 4px; letter-spacing:-.5px; }
+  .hdr p { color:var(--muted); font-size:15px; }
+  .month { font-size:13px; font-weight:800; letter-spacing:1.5px; color:var(--orange); margin:14px 4px 0; }
+  .month:first-child { margin-top:0; }
+  .foot { max-width:760px; margin:28px auto 0; text-align:center; font-size:14px; color:var(--muted); display:none; }
+  body.page .foot { display:block; }
+  .foot a { color:var(--green); font-weight:700; text-decoration:none; }
+  @media (max-width:420px){ .tile{flex-basis:54px} .t{font-size:16px} }
+</style>
+</head>
+<body>
+<header class="hdr"><img src="wordmark-color.png" alt="Park Baptist Church"><h1>Upcoming Events</h1><p>What's happening at Park Baptist Church</p></header>
+<div class="list" id="list"></div>
+<div class="foot"><a href="https://www.parkbaptist.com/">&larr; Back to parkbaptist.com</a></div>
+<script src="config.js"></script>
+<script src="demo.js"></script>
+<script>
+(function () {
+  const C = window.TV_CONFIG, p = new URLSearchParams(location.search);
+  const EMBED = p.has('embed');           // compact list for iframes; default is the full page
+  if (!EMBED) document.body.classList.add('page');
+  const LIMIT = Number(p.get('limit')) || (EMBED ? 8 : 80);
+  const DAYS = Number(p.get('days')) || (EMBED ? 90 : 365);
+  const MONTH_LONG = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const list = document.getElementById('list');
+  const parse = s => { const [d,t='00:00']=s.split('T'); const [y,m,dd]=d.split('-').map(Number); const [h,mi]=t.split(':').map(Number); return new Date(y,m-1,dd,h,mi); };
+  const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
+  const time = d => { let h=d.getHours(), m=d.getMinutes(); const ap=h<12?'AM':'PM'; h=h%12||12; return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`; };
+  const short = d => `${MON[d.getMonth()][0]}${MON[d.getMonth()].slice(1).toLowerCase()} ${d.getDate()}`;
+  const color = ev => { for (const c of ev.categories||[]) if (C.categories[c]) return C.categories[c]; return {color:C.defaultColorLight||C.defaultColor}; };
+  const el = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n; };
+
+  async function load() {
+    if (p.has('demo')) { const d = window.makeDemoData(); d.events = d.events.filter(e => e.categories.includes('Public')); return d; }
+    const r = await fetch('public.json?t=' + Date.now(), {cache:'no-store'});
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+
+  function render(data) {
+    const today = sod(new Date()), end = addDays(today, DAYS);
+    let evs = (data.events||[]).map(e => {
+      const s = parse(e.start); let en = parse(e.end||e.start);
+      const last = e.allDay ? addDays(sod(en), sod(en) > sod(s) ? -1 : 0) : sod(new Date(Math.max(s, en-1)));
+      return {...e, s, en, first: sod(s), last};
+    }).filter(e => e.last >= today && e.first <= end).sort((a,b) => a.s - b.s);
+
+    // Collapse repeats (same title) so "Sunday Worship" doesn't fill the list; show the next occurrence only.
+    const seen = new Set();
+    if (!p.has('all')) evs = evs.filter(e => { const k = e.title.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+
+    list.replaceChildren();
+    if (!evs.length) { list.append(el('div','empty','No upcoming events right now. Check back soon!')); return; }
+    let lastMonth = '';
+    evs.slice(0, LIMIT).forEach(e => {
+      const st = color(e), shown = e.first < today ? today : e.first;
+      if (!EMBED) {
+        const mk = `${MONTH_LONG[shown.getMonth()]} ${shown.getFullYear()}`;
+        if (mk !== lastMonth) { list.append(el('div','month',mk)); lastMonth = mk; }
+      }
+      const row = el('div','ev');
+      const tile = el('div','tile' + (st.textColor ? ' dark' : ''));
+      tile.style.setProperty('--chip', (st.lightColor || st.color));
+      tile.append(el('div','w',DOW[shown.getDay()]), el('div','d',String(shown.getDate())), el('div','m',MON[shown.getMonth()]));
+      const body = el('div');
+      body.append(el('div','t',e.title));
+      const sub = [];
+      if (e.last > e.first) sub.push(`${short(e.first)} \u2013 ${short(e.last)}`);
+      if (!e.allDay) sub.push(`${time(e.s)} \u2013 ${time(e.en)}`);
+      else if (e.last <= e.first) sub.push('All day');
+      if (e.location) sub.push(e.location);
+      body.append(el('div','s',sub.join('  \u00b7  ')));
+      row.append(tile, body); list.append(row);
+    });
+  }
+
+  async function tick() { try { render(await load()); } catch (err) { console.warn(err); if (!list.children.length) list.append(el('div','empty','Events are unavailable right now.')); } }
+  tick(); setInterval(tick, 5*60*1000);
+})();
+</script>
+</body>
+</html>

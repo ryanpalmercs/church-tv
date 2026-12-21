@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Church TV</title>
+  <script>
+    // On events.<domain> the root shows the public events page; TVs always use ?view=...
+    if (/^events\./.test(location.hostname) && !location.search) location.replace('events.html');
+  </script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Everything is laid out on a fixed 1920×1080 stage and scaled to the screen. -->
+  <div id="stage"></div>
+  <script src="config.js"></script>
+  <script src="demo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
