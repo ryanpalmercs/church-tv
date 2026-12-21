@@ -1,12 +1,20 @@
 {
- "generatedAt": "2026-12-21T19:25:26.254Z",
+ "generatedAt": "2026-12-21T21:50:27.450Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
  "events": [
   {
+   "title": "Senate Bill 40 Christmas Dinner",
+   "start": "2026-12-23T09:00",
+   "end": "2026-12-23T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
+  },
+  {
    "title": "Office Closed (Half Day)",
-   "start": "2026-12-24T11:00",
+   "start": "2026-12-24T12:00",
    "end": "2026-12-24T23:59",
    "allDay": false,
    "categories": [
