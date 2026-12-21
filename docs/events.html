@@ -58,7 +58,7 @@
   const addDays = (d,n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
   const time = d => { let h=d.getHours(), m=d.getMinutes(); const ap=h<12?'AM':'PM'; h=h%12||12; return m?`${h}:${String(m).padStart(2,'0')} ${ap}`:`${h} ${ap}`; };
   const short = d => `${MON[d.getMonth()][0]}${MON[d.getMonth()].slice(1).toLowerCase()} ${d.getDate()}`;
-  const color = ev => { for (const c of ev.categories||[]) if (C.categories[c]) return C.categories[c]; return {color:C.defaultColorLight||C.defaultColor}; };
+  const color = ev => { for (const c of Object.keys(C.categories)) if ((ev.categories||[]).includes(c)) return C.categories[c]; return {color:C.defaultColorLight||C.defaultColor}; };
   const el = (t,c,x) => { const n=document.createElement(t); if(c) n.className=c; if(x!=null) n.textContent=x; return n; };
 
   async function load() {

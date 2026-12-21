@@ -18,8 +18,8 @@ window.makeDemoData = function () {
     if (w % 2 === 0) allDay(w, 2, 1, 'Staff Chapel/Worship', ['Staff']);
   }
   timed(0, 2, '18:30', '20:30', 'Staff/Elder Christmas Party', ['Staff']);
-  timed(0, 5, '18:00', '20:00', 'Youth Game Night', ['Groups']);
-  timed(0, 5, '19:00', '21:00', 'Youth Leader Meeting', ['Groups']);
+  timed(0, 5, '18:00', '20:00', 'Youth Game Night', ['Youth']);
+  timed(0, 5, '19:00', '21:00', 'Youth Leader Meeting', ['Youth']);
   timed(0, 6, '09:00', '11:00', "Men's Breakfast");
   timed(1, 0, '12:15', '13:30', 'Baby Dedication Lunch', ['Care']);
   timed(1, 0, '13:30', '14:30', 'Parking Lot Team Meeting', ['Serve']);
@@ -31,7 +31,7 @@ window.makeDemoData = function () {
   timed(1, 6, '17:30', '19:00', 'Family Graduation Dinner');
   timed(2, 0, '12:00', '13:00', 'Usher Lunch');
   timed(2, 0, '17:00', '18:30', 'Kids Christmas Program', ['AWANA', 'Public']);
-  timed(2, 3, '18:00', '20:00', 'Youth Christmas Party', ['Groups', 'Public']);
+  timed(2, 3, '18:00', '20:00', 'Youth Christmas Party', ['Youth', 'Public']);
   timed(2, 6, '10:30', '12:00', 'Birthday Party', ['Personal']);
   allDay(3, 1, 4, 'Office Closed', ['Closure', 'Public']);
   allDay(3, 3, 1, 'Winter Break Week 1', ['Closure']);

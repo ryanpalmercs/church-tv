@@ -27,6 +27,8 @@ window.TV_CONFIG = {
   defaultColorLight: '#2b592d',
   categories: {
     'Worship':  { color: '#3e7d41', lightColor: '#2b592d' },  // lifted primary on dark, true primary on light
+    // Listed first so an event tagged both Youth and Groups shows as Youth (config order decides, not the order Outlook lists them).
+    'Youth':    { color: '#7a5aa6' },                         // purple — Youth
     'Groups':   { color: '#86a586', textColor: '#12290f' },   // secondary — Groups
     'Serve':    { color: '#4b4b4b' },                         // secondary — Serve
     'Care':     { color: '#d87b29', textColor: '#2a1405' },   // secondary — Care/Support

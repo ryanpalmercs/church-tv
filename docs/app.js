@@ -53,9 +53,11 @@
 
   function styleFor(ev) {
     const light = THEME === 'light';
-    for (const c of ev.categories) {
+    // The order in config.js decides which category wins when an event has several.
+    for (const c of Object.keys(C.categories)) {
+      if (!ev.categories.includes(c)) continue;
       const s = C.categories[c];
-      if (s) return light && s.lightColor ? { ...s, color: s.lightColor } : s;
+      return light && s.lightColor ? { ...s, color: s.lightColor } : s;
     }
     return { color: light && C.defaultColorLight ? C.defaultColorLight : C.defaultColor };
   }
