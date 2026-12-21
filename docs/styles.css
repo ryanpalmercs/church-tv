@@ -275,3 +275,7 @@ body.size-large .dt-dow, body.size-large .dt-mon { font-size: 22px; }
 body.size-large .dt-num { font-size: 52px; }
 body.size-large .lobby-list .more { font-size: 28px; }
 body.size-large .view-lobby .foot { font-size: 40px; padding-top: 14px; }
+
+/* Gentle fade when a rotating screen switches views. */
+@keyframes pbfade { from { opacity: 0; } to { opacity: 1; } }
+.view-fade { animation: pbfade .8s ease; }

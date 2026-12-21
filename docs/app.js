@@ -3,7 +3,12 @@
 
   const C = window.TV_CONFIG;
   const params = new URLSearchParams(location.search);
-  const VIEW = ['upcoming', 'lobby'].includes(params.get('view')) ? params.get('view') : 'week';
+  // ?view=week | upcoming | lobby, or a comma list to take turns on one screen: ?view=week,upcoming&rotate=30
+  const VIEWS = (params.get('view') || 'week').split(',').map(v => v.trim()).filter(v => ['week', 'upcoming', 'lobby'].includes(v));
+  if (!VIEWS.length) VIEWS.push('week');
+  const VIEW = VIEWS[0];                                   // the first view decides feed, theme and size
+  const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 30);
+  let viewIdx = 0, fadeNext = false;
   const DEMO = params.has('demo');
   // The lobby always reads the public feed unless explicitly told otherwise.
   const FEED = VIEW === 'lobby' ? (params.get('feed') === 'all' ? 'all' : 'public') : (params.get('feed') === 'public' ? 'public' : 'all');
@@ -441,7 +446,9 @@
     const today = startOfDay(new Date());
     state.dayKey = keyOf(today);
     const views = { week: renderWeekView, upcoming: renderUpcomingView, lobby: renderLobbyView };
-    stage.replaceChildren(views[VIEW](today));
+    const node = views[VIEWS[viewIdx % VIEWS.length]](today);
+    if (fadeNext) { node.classList.add('view-fade'); fadeNext = false; }
+    stage.replaceChildren(node);
     const stale = Date.now() - state.lastDataOk > C.staleAfterMinutes * 60000;
     if (stale) stage.append(el('div', 'stale', `Calendar not updated since ${timeLabel(new Date(state.lastDataOk))}`));
     tick();
@@ -468,6 +475,7 @@
     await Promise.all([loadData(), loadWeather()]);
     render();
     setInterval(tick, 1000);
+    if (VIEWS.length > 1) setInterval(() => { viewIdx = (viewIdx + 1) % VIEWS.length; fadeNext = true; render(); }, ROTATE_SECONDS * 1000);
     setInterval(async () => { await loadData(); render(); }, C.dataRefreshSeconds * 1000);
     setInterval(async () => { await loadWeather(); render(); }, C.weatherRefreshMinutes * 60000);
     // Nightly full reload (also picks up any code changes pushed to the site).
