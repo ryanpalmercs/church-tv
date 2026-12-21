@@ -8,7 +8,9 @@
   if (!VIEWS.length) VIEWS.push('week');
   const VIEW = VIEWS[0];                                   // the first view decides feed, theme and size
   const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 90);
-  let viewIdx = 0, fadeNext = false;
+  let viewIdx = 0, fadeNext = false, spotIdx = 0;
+  const FEATURE_DAYS = (C.featured && C.featured.weeks || 12) * 7;     // how far ahead a Featured event is shown
+  const SPOT_SECONDS = Math.max(5, (C.featured && C.featured.seconds) || 12);
   const DEMO = params.has('demo');
   // The lobby always reads the public feed unless explicitly told otherwise.
   const FEED = VIEW === 'lobby' ? (params.get('feed') === 'all' ? 'all' : 'public') : (params.get('feed') === 'public' ? 'public' : 'all');
@@ -102,7 +104,8 @@
       const lastDay = e.allDay
         ? addDays(startOfDay(end), sameDay(start, end) ? 0 : -1)
         : startOfDay(new Date(Math.max(start.getTime(), end.getTime() - 1)));
-      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay };
+      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay, featured: !!e.featured, image: e.image || null };
+      ev.key = `${e.title}|${e.start}`;
       ev.multiDay = lastDay > ev.firstDay;
       return ev;
     }).sort((a, b) => (b.allDay - a.allDay) || (a.start - b.start) || a.title.localeCompare(b.title));
@@ -111,7 +114,7 @@
   async function loadData() {
     if (DEMO) {
       const demo = window.makeDemoData();
-      if (FEED === 'public') demo.events = demo.events.filter(e => e.categories.includes('Public'));
+      if (FEED === 'public') demo.events = demo.events.filter(e => e.categories.includes('Public') || e.categories.includes('Featured'));
       state.events = normalize(demo);
       state.lastDataOk = Date.now();
       return;
@@ -372,6 +375,52 @@
     return e.end > e.start ? `${timeLabel(e.start)} – ${timeLabel(e.end)}` : timeLabel(e.start);
   }
 
+  // Featured events (tagged Featured, with a picture) that are still ahead and within FEATURE_DAYS.
+  function featuredEvents(today) {
+    const now = new Date();
+    return state.events
+      .filter(e => e.featured && e.image && e.end >= now && dayIndex(today, e.firstDay) <= FEATURE_DAYS)
+      .sort((a, b) => a.start - b.start);
+  }
+
+  function featuredWhen(e, today) {
+    const n = dayIndex(today, e.firstDay);
+    const away = n <= 0 ? 'Happening now' : n === 1 ? 'Tomorrow' : n < 14 ? `In ${n} days` : n < 70 ? `In ${Math.round(n / 7)} weeks` : `In ${Math.round(n / 30)} months`;
+    const date = e.multiDay ? `${shortDate(e.firstDay)} – ${shortDate(e.lastDay)}` : `${DAY_LONG[e.firstDay.getDay()]}, ${shortDate(e.firstDay)}`;
+    return { away, date, time: e.multiDay ? '' : lobbyWhen(e) };
+  }
+
+  // Fill the spotlight card with one featured event and highlight its row(s) in the lists.
+  function showSpot(spot, list, today) {
+    if (!list.length) return;
+    const e = list[spotIdx % list.length];
+    const w = featuredWhen(e, today);
+    const img = el('img', 'spot-img');
+    img.alt = '';
+    img.src = e.image;
+    img.onerror = () => { img.style.visibility = 'hidden'; };
+    const body = el('div', 'spot-body');
+    body.append(el('div', 'spot-tag', `Featured  ·  ${w.away}`), el('div', 'spot-title', e.title), el('div', 'spot-date', w.date));
+    if (w.time) body.append(el('div', 'spot-time', w.time));
+    if (e.location && SIZE !== 'large') body.append(el('div', 'spot-time', e.location));
+    spot.replaceChildren(img, body);
+    stage.querySelectorAll('.is-spot').forEach(n => n.classList.remove('is-spot'));
+    stage.querySelectorAll('[data-key]').forEach(n => { if (n.dataset.key === e.key) n.classList.add('is-spot'); });
+  }
+
+  function advanceSpot() {
+    const spot = stage.querySelector('.spot');
+    if (!spot) return;
+    const today = startOfDay(new Date());
+    const list = featuredEvents(today);
+    if (list.length < 2) return;
+    spotIdx = (spotIdx + 1) % list.length;
+    spot.classList.remove('view-fade');
+    void spot.offsetWidth;
+    spot.classList.add('view-fade');
+    showSpot(spot, list, today);
+  }
+
   function renderLobbyView(today) {
     const root = el('div', 'view view-lobby');
     root.append(renderHeader(today, { weather: true }));
@@ -394,7 +443,7 @@
       head.append(el('span', 'lobby-day-name', label), el('span', 'lobby-day-date', shortDate(d)));
       wl.append(head);
       evs.forEach(e => {
-        const row = el('div', 'lobby-item');
+        const row = el('div', 'lobby-item'); row.dataset.key = e.key;
         const dot = el('span', 'lobby-dot'); applyStyle(dot, e);
         const body = el('div', 'lobby-body');
         body.append(el('div', 'lobby-title', e.title));
@@ -411,18 +460,23 @@
     // Coming up: the following five weeks, one line per event, weekly repeats skipped.
     const up = el('section', 'lobby-panel lobby-up');
     up.append(el('h2', 'lobby-h', 'Coming Up'));
+    const feat = featuredEvents(today);
+    if (feat.length) {
+      const spot = el('div', 'spot');
+      up.append(spot);
+    }
     const ul = el('div', 'lobby-list');
     ul.dataset.more = 'More on our website';
     const titles = new Set(Array.from(seen).map(e => e.title.toLowerCase()));
     const from = addDays(today, 7);
     state.events
-      .filter(e => e.firstDay >= from && e.firstDay <= addDays(today, 41))
+      .filter(e => e.firstDay >= from && (e.firstDay <= addDays(today, 41) || (e.featured && e.image && dayIndex(today, e.firstDay) <= FEATURE_DAYS)))
       .sort((a, b) => a.start - b.start)
       .forEach(e => {
         const key = e.title.toLowerCase();
         if (titles.has(key)) return;
         titles.add(key);
-        const row = el('div', 'lobby-up-item');
+        const row = el('div', 'lobby-up-item'); row.dataset.key = e.key;
         const tile = el('div', 'date-tile'); applyStyle(tile, e);
         tile.append(el('div', 'dt-dow', DOW[e.firstDay.getDay()]), el('div', 'dt-num', String(e.firstDay.getDate())), el('div', 'dt-mon', MON[e.firstDay.getMonth()]));
         const body = el('div', 'lobby-body');
@@ -449,6 +503,8 @@
     const node = views[VIEWS[viewIdx % VIEWS.length]](today);
     if (fadeNext) { node.classList.add('view-fade'); fadeNext = false; }
     stage.replaceChildren(node);
+    const spotBox = stage.querySelector('.spot');
+    if (spotBox) showSpot(spotBox, featuredEvents(today), today);
     const stale = Date.now() - state.lastDataOk > C.staleAfterMinutes * 60000;
     if (stale) stage.append(el('div', 'stale', `Calendar not updated since ${timeLabel(new Date(state.lastDataOk))}`));
     tick();
@@ -475,6 +531,7 @@
     await Promise.all([loadData(), loadWeather()]);
     render();
     setInterval(tick, 1000);
+    setInterval(advanceSpot, SPOT_SECONDS * 1000);
     if (VIEWS.length > 1) setInterval(() => { viewIdx = (viewIdx + 1) % VIEWS.length; fadeNext = true; render(); }, ROTATE_SECONDS * 1000);
     setInterval(async () => { await loadData(); render(); }, C.dataRefreshSeconds * 1000);
     setInterval(async () => { await loadWeather(); render(); }, C.weatherRefreshMinutes * 60000);

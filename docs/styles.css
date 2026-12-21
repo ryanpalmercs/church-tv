@@ -279,3 +279,26 @@ body.size-large .view-lobby .foot { font-size: 40px; padding-top: 14px; }
 /* Gentle fade when a rotating screen switches views. */
 @keyframes pbfade { from { opacity: 0; } to { opacity: 1; } }
 .view-fade { animation: pbfade .8s ease; }
+
+/* Featured spotlight (lobby): one featured event at a time, its row in the lists gets a highlight. */
+.spot {
+  display: flex; gap: 26px; align-items: center; flex-shrink: 0; margin-bottom: 14px; padding: 16px;
+  border-radius: 18px; border: 2px solid var(--accent); background: var(--accent-soft);
+}
+.spot-img { width: 180px; height: 180px; flex-shrink: 0; object-fit: cover; border-radius: 12px; background: var(--panel); }
+.spot-body { min-width: 0; }
+.spot-tag { font-size: 20px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.spot-title { font-size: 40px; font-weight: 800; line-height: 1.12; }
+.spot-date { font-size: 27px; font-weight: 700; margin-top: 8px; }
+.spot-time { font-size: 23px; color: var(--muted); margin-top: 2px; }
+body.theme-light .spot-tag { color: #8a6a2a; }
+.lobby-item.is-spot, .lobby-up-item.is-spot {
+  background: rgba(217,188,130,0.30); border-radius: 10px;
+  margin-left: -14px; padding-left: 14px; margin-right: -10px; padding-right: 10px;
+  box-shadow: inset 6px 0 0 var(--accent); padding-left: 24px; margin-left: -24px;
+}
+body.size-large .spot-img { width: 170px; height: 170px; }
+body.size-large .spot-title { font-size: 44px; }
+body.size-large .spot-date { font-size: 32px; }
+body.size-large .spot-time { font-size: 28px; }
+body.size-large .spot-tag { font-size: 22px; }

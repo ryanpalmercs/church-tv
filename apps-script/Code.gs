@@ -3,7 +3,7 @@
  *
  * Every 5 minutes: read the Outlook shared calendar through Microsoft Graph,
  * strip it down to what the TVs need, and commit docs/data.json (office) and
- * docs/public.json (lobby: only events in the "Public" category) to the
+ * docs/public.json (website and lobby: events tagged "Public" or in a public ministry category) to the
  * GitHub Pages repo, only when something actually changed.
  *
  * Script Properties (Project Settings → Script Properties):
@@ -26,6 +26,17 @@ const CONFIG = {
   DATA_PATH: 'docs/data.json',               // everything (office TVs)
   PUBLIC_PATH: 'docs/public.json',           // lobby TV: only events with PUBLIC_CATEGORY
   PUBLIC_CATEGORY: 'Public',
+  // Events with any of these categories go on the website and lobby TV automatically, with no Public tag needed.
+  AUTO_PUBLIC_CATEGORIES: ['Worship', 'Youth', 'Groups', 'AWANA', 'Missions', 'Serve', 'Care', 'Closure'],
+  // Events with any of these stay internal unless they also carry the Public tag.
+  NEVER_PUBLIC_CATEGORIES: ['Staff', 'Personal'],
+  // Featured events: shown with their picture on the lobby TV, up to FEATURE_WEEKS ahead.
+  // Tag an event "Featured" and attach a square image to it (one-off events only; Outlook won't attach to a repeating series).
+  FEATURED_CATEGORY: 'Featured',
+  FEATURE_WEEKS: 13,                          // how far ahead to look for Featured events (the lobby shows them 12 weeks out)
+  IMAGE_DIR: 'docs/img',
+  IMAGE_URL_DIR: 'img',                       // the same folder, as the website sees it
+  MAX_IMAGE_KB: 800,
   BRANCH: 'main',
   SYNC_MINUTES: 5,
 };
@@ -35,16 +46,27 @@ const CONFIG = {
 function sync() {
   const props = getProps_();
   const range = windowRange_();
+  const far = windowRange_(CONFIG.FEATURE_WEEKS);
   const token = getGraphToken_(props);
-  const raw = fetchCalendarView_(token, props.MAILBOX, range.start, range.end);
-  const events = raw.filter(keepEvent_).map(normalizeEvent_)
-    .sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+  const raw = fetchCalendarView_(token, props.MAILBOX, far.start, far.end).filter(keepEvent_);
 
-  const publicEvents = events.filter(e => e.categories.indexOf(CONFIG.PUBLIC_CATEGORY) !== -1);
+  // Normal events stay inside the usual window; Featured events may reach further ahead (public feed only).
+  const inWindow = ev => ev.start.dateTime.slice(0, 10) < range.endDate;
+  const sortFn = (a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title);
+  const events = raw.filter(inWindow).map(ev => normalizeEvent_(ev)).sort(sortFn);
 
-  // Hash only the events so an unchanged calendar produces no commit.
-  const hash = sha256_(JSON.stringify(events));
+  // Pictures for Featured events: copied to docs/img (only when new) and referenced by path.
   const store = PropertiesService.getScriptProperties();
+  const oldMap = JSON.parse(store.getProperty('IMG_MAP') || '{}');
+  const newMap = {};
+  const publicEvents = raw
+    .filter(ev => inWindow(ev) || isFeatured_(ev))
+    .map(ev => normalizeEvent_(ev, isFeatured_(ev) && !hasEnded_(ev) ? resolveImage_(props, token, ev, oldMap, newMap) : null))
+    .filter(isPublic_)
+    .sort(sortFn);
+
+  // Hash both lists so a changed picture or a far-off Featured event also triggers a commit.
+  const hash = sha256_(JSON.stringify([events, publicEvents]));
   if (hash === store.getProperty('LAST_HASH')) {
     console.log(`No changes (${events.length} events, ${publicEvents.length} public).`);
     return;
@@ -60,6 +82,8 @@ function sync() {
 
   commitFile_(props, CONFIG.DATA_PATH, wrap(events), `Calendar update: ${events.length} events`);
   commitFile_(props, CONFIG.PUBLIC_PATH, wrap(publicEvents), `Public calendar update: ${publicEvents.length} events`);
+  store.setProperty('IMG_MAP', JSON.stringify(newMap));
+  deleteUnusedImages_(props, publicEvents);
   store.setProperty('LAST_HASH', hash);
   console.log(`Committed ${events.length} events (${publicEvents.length} public).`);
 }
@@ -70,10 +94,54 @@ function testConnection() {
   const range = windowRange_();
   const token = getGraphToken_(props);
   const raw = fetchCalendarView_(token, props.MAILBOX, range.start, range.end);
-  const kept = raw.filter(keepEvent_).map(normalizeEvent_);
-  const pub = kept.filter(e => e.categories.indexOf(CONFIG.PUBLIC_CATEGORY) !== -1);
+  const kept = raw.filter(keepEvent_).map(ev => normalizeEvent_(ev));
+  const pub = kept.filter(isPublic_);
   console.log(`Graph returned ${raw.length} events, ${kept.length} would be shown in the office, ${pub.length} in the lobby.`);
   kept.slice(0, 15).forEach(e => console.log(`${e.start}  ${e.allDay ? '(all day) ' : ''}${e.title}  [${e.categories.join(', ')}]`));
+}
+
+/**
+ * Read-only test: do attachments on calendar events come through Graph?
+ * Lists every event in the window that has an attachment (name, type, size).
+ * Touches nothing: no GitHub, no commits, and it does not change the live sync.
+ */
+function testAttachments() {
+  const props = getProps_();
+  const range = windowRange_();
+  const token = getGraphToken_(props);
+  const headers = { Authorization: `Bearer ${token}`, Prefer: `outlook.timezone="${CONFIG.GRAPH_TIMEZONE}"` };
+  const user = encodeURIComponent(props.MAILBOX);
+  const url = `https://graph.microsoft.com/v1.0/users/${user}/calendar/calendarView` +
+    `?startDateTime=${encodeURIComponent(range.start)}&endDateTime=${encodeURIComponent(range.end)}` +
+    `&$select=subject,start,categories,hasAttachments,type,seriesMasterId&$orderby=start/dateTime&$top=250`;
+  const res = UrlFetchApp.fetch(url, { headers, muteHttpExceptions: true });
+  if (res.getResponseCode() !== 200) throw new Error(`calendarView ${res.getResponseCode()}: ${res.getContentText().slice(0, 300)}`);
+  const events = JSON.parse(res.getContentText()).value;
+  const withAtt = events.filter(e => e.hasAttachments);
+  console.log(`${events.length} events in the window, ${withAtt.length} flagged as having attachments.`);
+
+  const list = id => UrlFetchApp.fetch(
+    `https://graph.microsoft.com/v1.0/users/${user}/events/${encodeURIComponent(id)}/attachments?$select=name,contentType,size,isInline`,
+    { headers, muteHttpExceptions: true });
+
+  // Recurring events: check the first few occurrences, then stop to keep the log short.
+  const seen = {};
+  withAtt.forEach(function (e) {
+    const key = e.seriesMasterId || e.id;
+    seen[key] = (seen[key] || 0) + 1;
+    if (seen[key] > 2) return;
+    let r = list(e.id);
+    let how = 'occurrence';
+    if (r.getResponseCode() !== 200 && e.seriesMasterId) { r = list(e.seriesMasterId); how = 'series master'; }
+    if (r.getResponseCode() !== 200) {
+      console.log(`${e.start.dateTime.slice(0, 10)}  ${e.subject}: attachment list failed (${r.getResponseCode()}) ${r.getContentText().slice(0, 200)}`);
+      return;
+    }
+    const atts = JSON.parse(r.getContentText()).value;
+    console.log(`${e.start.dateTime.slice(0, 10)}  ${e.subject}  [${e.categories.join(', ')}]  (${e.type}, read via ${how})`);
+    atts.forEach(a => console.log(`    - ${a.name}  ${a.contentType}  ${Math.round(a.size / 1024)} KB${a.isInline ? '  (inline)' : ''}`));
+  });
+  if (!withAtt.length) console.log('No events with attachments yet. Attach an image to an AWANA event and run this again.');
 }
 
 /** Creates the 5-minute trigger (removes any existing sync triggers first). */
@@ -156,7 +224,7 @@ function getGraphToken_(props) {
 }
 
 function fetchCalendarView_(token, mailbox, start, end) {
-  const select = 'subject,start,end,isAllDay,isCancelled,categories,location,sensitivity,showAs';
+  const select = 'subject,start,end,isAllDay,isCancelled,categories,location,sensitivity,showAs,hasAttachments';
   let url = `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(mailbox)}/calendar/calendarView` +
     `?startDateTime=${encodeURIComponent(start)}&endDateTime=${encodeURIComponent(end)}` +
     `&$select=${select}&$orderby=start/dateTime&$top=250`;
@@ -185,6 +253,20 @@ function fetchCalendarView_(token, mailbox, start, end) {
   return all;
 }
 
+/**
+ * Does this (already normalized) event go on the website and lobby TV?
+ * 1. The Public or Featured tag always makes it public.
+ * 2. Otherwise Staff or Personal keep it internal.
+ * 3. Otherwise any ministry category in AUTO_PUBLIC_CATEGORIES makes it public.
+ * Untagged events stay internal.
+ */
+function isPublic_(e) {
+  const cats = e.categories || [];
+  if (cats.indexOf(CONFIG.PUBLIC_CATEGORY) !== -1 || cats.indexOf(CONFIG.FEATURED_CATEGORY) !== -1) return true;
+  if (cats.some(c => CONFIG.NEVER_PUBLIC_CATEGORIES.indexOf(c) !== -1)) return false;
+  return cats.some(c => CONFIG.AUTO_PUBLIC_CATEGORIES.indexOf(c) !== -1);
+}
+
 function keepEvent_(ev) {
   if (ev.isCancelled) return false;
   if (CONFIG.HIDE_PRIVATE && (ev.sensitivity === 'private' || ev.sensitivity === 'confidential')) return false;
@@ -192,7 +274,17 @@ function keepEvent_(ev) {
   return !cats.some(c => CONFIG.HIDE_CATEGORIES.indexOf(c) !== -1);
 }
 
-function normalizeEvent_(ev) {
+/** Has this event already finished (church local time)? Graph times are already in Central. */
+function hasEnded_(ev) {
+  const now = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "yyyy-MM-dd'T'HH:mm");
+  return ev.end.dateTime.slice(0, 16) < now;
+}
+
+function isFeatured_(ev) {
+  return (ev.categories || []).indexOf(CONFIG.FEATURED_CATEGORY) !== -1;
+}
+
+function normalizeEvent_(ev, image) {
   // Graph returns e.g. "2026-12-01T18:30:00.0000000" already in Central time
   // because of the Prefer header. Keep "YYYY-MM-DDTHH:MM" — the page reads it as local time.
   const out = {
@@ -204,12 +296,82 @@ function normalizeEvent_(ev) {
   };
   const loc = ev.location && ev.location.displayName;
   if (loc) out.location = loc;
+  if (isFeatured_(ev)) out.featured = true;
+  if (image) out.image = image;
   return out;
+}
+
+/**
+ * First usable picture attached to a Featured event, copied into docs/img (once) and returned as a site path
+ * like "img/3fa9c1d2e4b7.jpg". Returns null when there is none. The picture is public, so only Featured events are looked at.
+ * oldMap / newMap remember attachment id → path so an unchanged picture is never downloaded or committed twice.
+ */
+function resolveImage_(props, token, ev, oldMap, newMap) {
+  if (!ev.hasAttachments) return null;
+  const base = `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(props.MAILBOX)}/events/${encodeURIComponent(ev.id)}/attachments`;
+  const headers = { Authorization: `Bearer ${token}` };
+  const list = UrlFetchApp.fetch(`${base}?$select=id,name,contentType,size,isInline`, { headers, muteHttpExceptions: true });
+  if (list.getResponseCode() !== 200) {
+    console.warn(`Attachment list failed for "${ev.subject}" (${list.getResponseCode()})`);
+    return null;
+  }
+  const att = JSON.parse(list.getContentText()).value.filter(a =>
+    !a.isInline && /^image\/(jpeg|png|webp)$/.test(a.contentType) && a.size <= CONFIG.MAX_IMAGE_KB * 1024)[0];
+  if (!att) {
+    console.warn(`"${ev.subject}" has attachments but none is a JPG, PNG or WebP under ${CONFIG.MAX_IMAGE_KB} KB.`);
+    return null;
+  }
+  if (oldMap[att.id]) { newMap[att.id] = oldMap[att.id]; return oldMap[att.id]; }
+
+  const full = UrlFetchApp.fetch(`${base}/${encodeURIComponent(att.id)}`, { headers, muteHttpExceptions: true });
+  if (full.getResponseCode() !== 200) {
+    console.warn(`Attachment download failed for "${ev.subject}" (${full.getResponseCode()})`);
+    return null;
+  }
+  const bytes = Utilities.base64Decode(JSON.parse(full.getContentText()).contentBytes);
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, bytes)
+    .map(b => ('0' + (b & 0xff).toString(16)).slice(-2)).join('').slice(0, 12);
+  const ext = att.contentType === 'image/png' ? 'png' : att.contentType === 'image/webp' ? 'webp' : 'jpg';
+  const file = `${digest}.${ext}`;
+  commitFile_(props, `${CONFIG.IMAGE_DIR}/${file}`, Utilities.base64Encode(bytes), `Featured image for ${ev.subject}`, true);
+  const path = `${CONFIG.IMAGE_URL_DIR}/${file}`;
+  newMap[att.id] = path;
+  return path;
 }
 
 // ---------------------------------------------------------------- GitHub
 
-function commitFile_(props, path, content, message) {
+/**
+ * Delete pictures in docs/img that no current event uses (the event passed, or its picture was replaced or removed).
+ * Runs after each commit. It only touches files named like the ones this script creates (12 hex characters + .jpg/.png/.webp).
+ */
+function deleteUnusedImages_(props, publicEvents) {
+  const used = {};
+  publicEvents.forEach(e => { if (e.image) used[e.image.split('/').pop()] = true; });
+  const api = `https://api.github.com/repos/${props.GITHUB_REPO}/contents/${CONFIG.IMAGE_DIR}`;
+  const headers = {
+    Authorization: `Bearer ${props.GITHUB_TOKEN}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  const res = UrlFetchApp.fetch(`${api}?ref=${CONFIG.BRANCH}`, { headers, muteHttpExceptions: true });
+  if (res.getResponseCode() === 404) return;                    // no images yet
+  if (res.getResponseCode() !== 200) { console.warn(`Could not list ${CONFIG.IMAGE_DIR} (${res.getResponseCode()}); skipping cleanup.`); return; }
+  JSON.parse(res.getContentText()).forEach(f => {
+    if (f.type !== 'file' || used[f.name] || !/^[0-9a-f]{12}\.(jpg|png|webp)$/.test(f.name)) return;
+    const del = UrlFetchApp.fetch(`${api}/${f.name}`, {
+      method: 'delete',
+      headers,
+      contentType: 'application/json',
+      payload: JSON.stringify({ message: `Remove unused featured image ${f.name}`, sha: f.sha, branch: CONFIG.BRANCH }),
+      muteHttpExceptions: true,
+    });
+    if (del.getResponseCode() !== 200) console.warn(`Could not delete ${f.name} (${del.getResponseCode()}).`);
+    else console.log(`Deleted unused image ${f.name}.`);
+  });
+}
+
+function commitFile_(props, path, content, message, isBase64) {
   const api = `https://api.github.com/repos/${props.GITHUB_REPO}/contents/${path}`;
   const headers = {
     Authorization: `Bearer ${props.GITHUB_TOKEN}`,
@@ -227,7 +389,7 @@ function commitFile_(props, path, content, message) {
 
   const payload = {
     message: message,
-    content: Utilities.base64Encode(content, Utilities.Charset.UTF_8),
+    content: isBase64 ? content : Utilities.base64Encode(content, Utilities.Charset.UTF_8),
     branch: CONFIG.BRANCH,
   };
   if (sha) payload.sha = sha;
@@ -248,14 +410,14 @@ function commitFile_(props, path, content, message) {
 // ---------------------------------------------------------------- helpers
 
 /** Sunday of the current week → WEEKS weeks later, in church local time. */
-function windowRange_() {
+function windowRange_(weeks) {
   const tz = CONFIG.TIMEZONE;
   const todayStr = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
   const dow = Number(Utilities.formatDate(new Date(), tz, 'u')) % 7; // u: 1=Mon..7=Sun → 0=Sun
   const [y, m, d] = todayStr.split('-').map(Number);
   // Work in UTC noon to avoid DST edge cases when adding days.
   const sunday = new Date(Date.UTC(y, m - 1, d - dow, 12));
-  const after = new Date(sunday.getTime() + CONFIG.WEEKS * 7 * 86400000);
+  const after = new Date(sunday.getTime() + (weeks || CONFIG.WEEKS) * 7 * 86400000);
   const ymd = dt => dt.toISOString().slice(0, 10);
   const startDate = ymd(sunday);
   const endDate = ymd(after);

@@ -24,7 +24,7 @@ window.makeDemoData = function () {
   timed(1, 0, '12:15', '13:30', 'Baby Dedication Lunch', ['Care']);
   timed(1, 0, '13:30', '14:30', 'Parking Lot Team Meeting', ['Serve']);
   timed(1, 0, '18:00', '20:00', 'Ladies Christmas Tea', ['Care', 'Public']);
-  timed(1, 5, '13:00', '15:00', 'Blessing Bags Packing', ['Serve', 'Public']);
+  events.push({ title: 'Blessing Bags Packing', start: fmt(day(1, 5), '13:00'), end: fmt(day(1, 5), '15:00'), allDay: false, categories: ['Serve', 'Public', 'Featured'], featured: true, image: 'img/demo-easter.png' });
   timed(1, 6, '09:00', '12:00', 'Safety Team Training', ['Serve']);
   timed(1, 6, '11:30', '13:00', 'Birthday Party (Fellowship Hall)', ['Personal']);
   timed(1, 6, '14:00', '15:30', 'Kids Christmas Program', ['AWANA', 'Public']);
@@ -40,6 +40,10 @@ window.makeDemoData = function () {
   allDay(4, 4, 1, 'Church Office Closed', ['Closure']);
   timed(5, 0, '11:00', '12:30', 'Membership & More', ['Public']);
   allDay(5, 5, 4, '21 Days of Prayer and Fasting', ['Public']);
+  // Featured events with a picture (the sync adds `image` for real ones).
+  events.push({ title: 'Take Flight VBS', start: fmt(day(10, 0), '17:30'), end: fmt(day(10, 4), '20:00'), allDay: false, categories: ['Groups', 'Featured'], featured: true, image: 'img/demo-vbs.png' });
+  events.push({ title: 'Easter Night of Worship', start: fmt(day(14, 6), '18:00'), end: fmt(day(14, 6), '20:00'), allDay: false, categories: ['Worship', 'Featured'], featured: true, image: 'img/demo-easter.png', location: 'Sanctuary' });
+  events.push({ title: 'Church Family Cookout', start: fmt(day(4, 6), '17:00'), end: fmt(day(4, 6), '19:00'), allDay: false, categories: ['Care', 'Featured'], featured: true, image: 'img/demo-cookout.png' });
   const rooms = { 'Sunday Worship': 'Sanctuary', 'Wednesday Night Bible Study': 'Fellowship Hall',
     'Ladies Christmas Tea': 'Fellowship Hall', 'Kids Christmas Program': 'Sanctuary',
     'Youth Christmas Party': 'Youth Room', 'Blessing Bags Packing': 'Fellowship Hall',
