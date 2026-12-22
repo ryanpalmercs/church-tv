@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T14:35:26.054Z",
+ "generatedAt": "2026-12-22T14:40:26.512Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
@@ -11,7 +11,8 @@
    "allDay": false,
    "categories": [
     "Groups"
-   ]
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Office Closed (Half Day)",
