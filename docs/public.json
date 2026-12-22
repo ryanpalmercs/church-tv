@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-22T14:40:27.912Z",
+ "generatedAt": "2026-12-22T21:20:27.932Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
@@ -23,6 +23,16 @@
     "Closure",
     "Public"
    ]
+  },
+  {
+   "title": "Christmas Eve Service",
+   "start": "2026-12-24T18:00",
+   "end": "2026-12-24T18:30",
+   "allDay": false,
+   "categories": [
+    "Worship"
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Office Closed - Christmas Day",
