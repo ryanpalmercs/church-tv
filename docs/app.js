@@ -59,12 +59,12 @@
       (e.end.getHours() * 60 + e.end.getMinutes()) >= 23 * 60 + 45;
   }
 
-  function timeLabel(d, compact) {
+  function timeLabel(d, compact, alwaysMinutes) {
     let h = d.getHours();
     const m = d.getMinutes();
     const ap = h < 12 ? (compact ? 'a' : ' AM') : (compact ? 'p' : ' PM');
     h = h % 12 || 12;
-    return `${h}:${String(m).padStart(2, '0')}${ap}`;   // always show minutes, so the top of the hour reads 7:00 PM
+    return (m || alwaysMinutes) ? `${h}:${String(m).padStart(2, '0')}${ap}` : `${h}${ap}`;   // listed times drop :00 (7 PM); the clock keeps it (2:00 PM)
   }
 
   function styleFor(ev) {
@@ -516,7 +516,7 @@
     const now = new Date();
     if (keyOf(now) !== state.dayKey) return render();
     const t = stage.querySelector('.clock-time');
-    if (t) t.textContent = timeLabel(now);
+    if (t) t.textContent = timeLabel(now, false, true);
   }
 
   // ------------------------------------------------------------------ scaling + loop
