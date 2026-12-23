@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T19:55:28.016Z",
+ "generatedAt": "2026-12-23T20:00:28.230Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
@@ -299,7 +299,7 @@
    ]
   },
   {
-   "title": "Sunday Morning Worship",
+   "title": "Sunday Morning Worship - Baby Dedication Service",
    "start": "2027-01-17T10:30",
    "end": "2027-01-17T11:30",
    "allDay": false,
