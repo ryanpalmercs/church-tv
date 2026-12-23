@@ -64,7 +64,7 @@
     const m = d.getMinutes();
     const ap = h < 12 ? (compact ? 'a' : ' AM') : (compact ? 'p' : ' PM');
     h = h % 12 || 12;
-    return m ? `${h}:${String(m).padStart(2, '0')}${ap}` : `${h}${ap}`;
+    return `${h}:${String(m).padStart(2, '0')}${ap}`;   // always show minutes, so the top of the hour reads 7:00 PM
   }
 
   function styleFor(ev) {
