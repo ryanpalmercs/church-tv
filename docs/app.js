@@ -293,15 +293,27 @@
       const more = el('div', 'more');
       list.append(more);
       let hidden = 0;
+      const isHead = n => n.classList.contains('lobby-day');
+      // Hide a day heading when none of its events are showing.
+      const fixHeads = () => {
+        let head = null, any = false;
+        const close = () => { if (head) head.style.display = any ? '' : 'none'; };
+        items.forEach(n => {
+          if (isHead(n)) { close(); head = n; any = false; }
+          else if (n.style.display !== 'none') any = true;
+        });
+        close();
+      };
+      // Cut from the end, but never cut events marked data-keep (closures).
       for (let i = items.length - 1; i >= 0 && list.scrollHeight > list.clientHeight + 1; i--) {
-        items[i].style.display = 'none';
+        const n = items[i];
+        if (isHead(n) || n.dataset.keep) continue;
+        n.style.display = 'none';
         hidden++;
         more.textContent = list.dataset.more || `+${hidden} more`;
+        fixHeads();
       }
-      // Don't leave a day heading with nothing under it.
-      const visible = items.filter(i => i.style.display !== 'none');
-      const last = visible[visible.length - 1];
-      if (last && last.classList.contains('lobby-day')) last.style.display = 'none';
+      if (!hidden) more.remove();
     });
   }
 
@@ -436,7 +448,9 @@
     for (let i = 0; i < 7; i++) {
       const d = addDays(today, i);
       // Multi-day events appear once, on the first day they're shown.
-      const evs = eventsOn(d).filter(e => !(e.multiDay && seen.has(e)));
+      const now = new Date();
+      // Today's timed events drop off once they have ended (all-day and multi-day events stay).
+      const evs = eventsOn(d).filter(e => !(e.multiDay && seen.has(e)) && !(i === 0 && !e.allDay && !e.multiDay && e.end < now));
       evs.forEach(e => seen.add(e));
       if (!evs.length) continue;
       const label = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : DAY_LONG[d.getDay()];
@@ -445,6 +459,7 @@
       wl.append(head);
       evs.forEach(e => {
         const row = el('div', 'lobby-item'); row.dataset.key = e.key;
+        if (e.categories.includes('Closure')) row.dataset.keep = '1';
         const dot = el('span', 'lobby-dot'); applyStyle(dot, e);
         const body = el('div', 'lobby-body');
         body.append(el('div', 'lobby-title', e.title));
