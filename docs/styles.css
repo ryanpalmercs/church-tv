@@ -306,3 +306,6 @@ body.size-large .spot-tag { font-size: 22px; }
 /* Hide the page for the first moments, until the size has been measured correctly. */
 body:not(.ready) #stage { opacity: 0; }
 #stage { transition: opacity .4s ease; }
+
+/* Tell browsers not to auto-darken this page (the page picks its own dark or light theme). */
+:root { color-scheme: only light; }

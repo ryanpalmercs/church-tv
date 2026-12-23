@@ -16,7 +16,7 @@
   const FEED = VIEW === 'lobby' ? (params.get('feed') === 'all' ? 'all' : 'public') : (params.get('feed') === 'public' ? 'public' : 'all');
   const THEME = (params.get('theme') || (VIEW === 'lobby' ? C.lobbyTheme : C.theme) || 'dark') === 'light' ? 'light' : 'dark';
   document.body.classList.add(`theme-${THEME}`);
-  document.documentElement.style.colorScheme = THEME;      // tells the browser the page already handles its own colors, so it doesn't auto-darken
+  document.documentElement.style.colorScheme = 'only light';      // tells the browser the page already handles its own colors, so it doesn't auto-darken
   // Large type for screens viewed from far away / mounted high (?size=large).
   const SIZE = (params.get('size') || (VIEW === 'lobby' ? C.lobbySize : null) || 'normal') === 'large' ? 'large' : 'normal';
   document.body.classList.add(`size-${SIZE}`);
