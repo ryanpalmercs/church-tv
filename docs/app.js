@@ -538,8 +538,12 @@
     window.addEventListener('load', scale);
     window.addEventListener('orientationchange', scale);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', scale);
-    [300, 1000, 3000].forEach(ms => setTimeout(scale, ms));
+    // Re-measure often for the first minute (some TV browsers report a wrong size for a while), then every 5 s.
+    // The stage stays hidden for the first 2 seconds so a wrong first reading is never seen.
+    const fast = setInterval(scale, 500);
+    setTimeout(() => clearInterval(fast), 60000);
     setInterval(scale, 5000);
+    setTimeout(() => document.body.classList.add('ready'), 2000);
     await Promise.all([loadData(), loadWeather()]);
     render();
     setInterval(tick, 1000);

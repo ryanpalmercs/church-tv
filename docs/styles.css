@@ -302,3 +302,7 @@ body.size-large .spot-title { font-size: 44px; }
 body.size-large .spot-date { font-size: 32px; }
 body.size-large .spot-time { font-size: 28px; }
 body.size-large .spot-tag { font-size: 22px; }
+
+/* Hide the page for the first moments, until the size has been measured correctly. */
+body:not(.ready) #stage { opacity: 0; }
+#stage { transition: opacity .4s ease; }
