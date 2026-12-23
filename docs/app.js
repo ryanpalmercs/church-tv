@@ -470,6 +470,7 @@
     ul.dataset.more = 'More on our website';
     const titles = new Set(Array.from(seen).map(e => e.title.toLowerCase()));
     // A title that repeats in the calendar is a regular event (AWANA, Youth...), even when it is on a break this week.
+    const regular = new Set(((C.regularTitles) || []).map(t => String(t).toLowerCase()));
     const repeats = {};
     state.events.forEach(e => { const k = e.title.toLowerCase(); repeats[k] = (repeats[k] || 0) + 1; });
     const from = addDays(today, 7);
@@ -479,7 +480,7 @@
       .forEach(e => {
         const key = e.title.toLowerCase();
         if (titles.has(key)) return;
-        if (repeats[key] > 1 && !e.featured) return;
+        if (!e.featured && (repeats[key] > 1 || regular.has(key))) return;
         titles.add(key);
         const row = el('div', 'lobby-up-item'); row.dataset.key = e.key;
         const tile = el('div', 'date-tile'); applyStyle(tile, e);

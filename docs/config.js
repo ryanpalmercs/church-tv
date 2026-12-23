@@ -40,6 +40,10 @@ window.TV_CONFIG = {
     'Personal': { color: '#f4efe3', textColor: '#2b592d', border: true, icon: 'flag' },
   },
 
+  // Regular events that never appear in "Coming Up" on the lobby TV, even when they are on a break.
+  // Match the event title exactly (capitals don't matter). Add or remove titles here.
+  regularTitles: ['AWANA', 'Middle School Youth', 'High School Youth'],
+
   dataRefreshSeconds: 120,          // how often the TV re-reads data.json
   weatherRefreshMinutes: 20,
   staleAfterMinutes: 30,            // show a small warning if data.json can't be loaded for this long
