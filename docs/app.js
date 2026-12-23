@@ -469,6 +469,9 @@
     const ul = el('div', 'lobby-list');
     ul.dataset.more = 'More on our website';
     const titles = new Set(Array.from(seen).map(e => e.title.toLowerCase()));
+    // A title that repeats in the calendar is a regular event (AWANA, Youth...), even when it is on a break this week.
+    const repeats = {};
+    state.events.forEach(e => { const k = e.title.toLowerCase(); repeats[k] = (repeats[k] || 0) + 1; });
     const from = addDays(today, 7);
     state.events
       .filter(e => e.firstDay >= from && (e.firstDay <= addDays(today, 41) || (e.featured && e.image && dayIndex(today, e.firstDay) <= FEATURE_DAYS)))
@@ -476,6 +479,7 @@
       .forEach(e => {
         const key = e.title.toLowerCase();
         if (titles.has(key)) return;
+        if (repeats[key] > 1 && !e.featured) return;
         titles.add(key);
         const row = el('div', 'lobby-up-item'); row.dataset.key = e.key;
         const tile = el('div', 'date-tile'); applyStyle(tile, e);
