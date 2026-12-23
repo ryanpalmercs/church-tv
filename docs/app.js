@@ -16,6 +16,7 @@
   const FEED = VIEW === 'lobby' ? (params.get('feed') === 'all' ? 'all' : 'public') : (params.get('feed') === 'public' ? 'public' : 'all');
   const THEME = (params.get('theme') || (VIEW === 'lobby' ? C.lobbyTheme : C.theme) || 'dark') === 'light' ? 'light' : 'dark';
   document.body.classList.add(`theme-${THEME}`);
+  document.documentElement.style.colorScheme = THEME;      // tells the browser the page already handles its own colors, so it doesn't auto-darken
   // Large type for screens viewed from far away / mounted high (?size=large).
   const SIZE = (params.get('size') || (VIEW === 'lobby' ? C.lobbySize : null) || 'normal') === 'large' ? 'large' : 'normal';
   document.body.classList.add(`size-${SIZE}`);
@@ -520,14 +521,25 @@
 
   // ------------------------------------------------------------------ scaling + loop
 
+  // Fit the 1920x1080 stage to the screen. Some TV browsers report the wrong size while the page is still
+  // loading (the picture is then too big until it settles), so re-measure on every signal and every few seconds.
   function scale() {
-    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+    const de = document.documentElement;
+    const vv = window.visualViewport;
+    const w = Math.min(window.innerWidth, de.clientWidth || Infinity, vv ? vv.width : Infinity);
+    const h = Math.min(window.innerHeight, de.clientHeight || Infinity, vv ? vv.height : Infinity);
+    const s = Math.min(w / 1920, h / 1080);
+    if (s > 0 && isFinite(s)) stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
 
   async function boot() {
     scale();
     window.addEventListener('resize', scale);
+    window.addEventListener('load', scale);
+    window.addEventListener('orientationchange', scale);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', scale);
+    [300, 1000, 3000].forEach(ms => setTimeout(scale, ms));
+    setInterval(scale, 5000);
     await Promise.all([loadData(), loadWeather()]);
     render();
     setInterval(tick, 1000);
