@@ -26,6 +26,8 @@ window.TV_CONFIG = {
   defaultColor: '#3e7d41',
   defaultColorLight: '#2b592d',
   categories: {
+    // Private events (room reserved). The public screens show these as "Private Event" in neutral gray.
+    'Reserved': { color: '#8d939b', lightColor: '#7b8189' },
     'Worship':  { color: '#3e7d41', lightColor: '#2b592d' },  // lifted primary on dark, true primary on light
     // Listed first so an event tagged both Youth and Groups shows as Youth (config order decides, not the order Outlook lists them).
     'Youth':    { color: '#7a5aa6' },                         // purple — Youth

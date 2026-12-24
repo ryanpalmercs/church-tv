@@ -490,6 +490,7 @@
     state.events.forEach(e => { const k = e.title.toLowerCase(); repeats[k] = (repeats[k] || 0) + 1; });
     const from = addDays(today, 7);
     state.events
+      .filter(e => !e.categories.includes('Reserved'))   // private events only show in This Week
       .filter(e => e.firstDay >= from && (e.firstDay <= addDays(today, 41) || (e.featured && e.image && dayIndex(today, e.firstDay) <= FEATURE_DAYS)))
       .sort((a, b) => a.start - b.start)
       .forEach(e => {

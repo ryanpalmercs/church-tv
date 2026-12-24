@@ -32,6 +32,10 @@ const CONFIG = {
   NEVER_PUBLIC_CATEGORIES: ['Staff', 'Personal'],
   // Featured events: shown with their picture on the lobby TV, up to FEATURE_WEEKS ahead.
   // Tag an event "Featured" and attach a square image to it (one-off events only; Outlook won't attach to a repeating series).
+  // Private events (a rented or reserved room). Always public, but the public feed shows only
+  // "Private Event" plus the time and place: the real title, description and categories never leave Microsoft.
+  RESERVED_CATEGORY: 'Reserved',
+  RESERVED_PUBLIC_TITLE: 'Private Event',
   FEATURED_CATEGORY: 'Featured',
   FEATURE_WEEKS: 13,                          // how far ahead to look for Featured events (the lobby shows them 12 weeks out)
   IMAGE_DIR: 'docs/img',
@@ -63,6 +67,7 @@ function sync() {
     .filter(ev => inWindow(ev) || isFeatured_(ev))
     .map(ev => normalizeEvent_(ev, isFeatured_(ev) && !hasEnded_(ev) ? resolveImage_(props, token, ev, oldMap, newMap) : null))
     .filter(isPublic_)
+    .map(redactReserved_)
     .sort(sortFn);
 
   // Hash both lists so a changed picture or a far-off Featured event also triggers a commit.
@@ -158,7 +163,7 @@ function setupCategories() {
   const wanted = {
     'Worship': 'preset4', 'Groups': 'preset6', 'Serve': 'preset15', 'Care': 'preset1',
     'Staff': 'preset7', 'Closure': 'preset3', 'AWANA': 'preset0', 'Missions': 'preset5',
-    'Personal': 'preset8', 'Public': 'preset9', 'Hide from TV': 'preset14',
+    'Personal': 'preset8', 'Public': 'preset9', 'Hide from TV': 'preset14', 'Reserved': 'preset12',
   };
   const headers = { Authorization: 'Bearer ' + token };
   const listRes = UrlFetchApp.fetch(base, { headers: headers, muteHttpExceptions: true });
@@ -262,6 +267,7 @@ function fetchCalendarView_(token, mailbox, start, end) {
  */
 function isPublic_(e) {
   const cats = e.categories || [];
+  if (cats.indexOf(CONFIG.RESERVED_CATEGORY) !== -1) return true;
   if (cats.indexOf(CONFIG.PUBLIC_CATEGORY) !== -1 || cats.indexOf(CONFIG.FEATURED_CATEGORY) !== -1) return true;
   if (cats.some(c => CONFIG.NEVER_PUBLIC_CATEGORIES.indexOf(c) !== -1)) return false;
   return cats.some(c => CONFIG.AUTO_PUBLIC_CATEGORIES.indexOf(c) !== -1);
@@ -281,7 +287,19 @@ function hasEnded_(ev) {
 }
 
 function isFeatured_(ev) {
-  return (ev.categories || []).indexOf(CONFIG.FEATURED_CATEGORY) !== -1;
+  return (ev.categories || []).indexOf(CONFIG.FEATURED_CATEGORY) !== -1 && !isReserved_(ev);
+}
+
+function isReserved_(ev) {
+  return (ev.categories || []).indexOf(CONFIG.RESERVED_CATEGORY) !== -1;
+}
+
+/** Public copy of a Reserved event: generic title, same time and place, nothing else. */
+function redactReserved_(e) {
+  if ((e.categories || []).indexOf(CONFIG.RESERVED_CATEGORY) === -1) return e;
+  const out = { title: CONFIG.RESERVED_PUBLIC_TITLE, start: e.start, end: e.end, allDay: e.allDay, categories: [CONFIG.RESERVED_CATEGORY] };
+  if (e.location) out.location = e.location;
+  return out;
 }
 
 function normalizeEvent_(ev, image) {
