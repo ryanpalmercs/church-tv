@@ -32,7 +32,7 @@ const CONFIG = {
   NEVER_PUBLIC_CATEGORIES: ['Staff', 'Personal'],
   // Featured events: shown with their picture on the lobby TV, up to FEATURE_WEEKS ahead.
   // Tag an event "Featured" and attach a square image to it (one-off events only; Outlook won't attach to a repeating series).
-  // Private events (a rented or reserved room). Always public, but the public feed shows only
+  // Private events (a rented or reserved room). Always public, but both feeds show only
   // "Private Event" plus the time and place: the real title, description and categories never leave Microsoft.
   RESERVED_CATEGORY: 'Reserved',
   RESERVED_PUBLIC_TITLE: 'Private Event',
@@ -57,7 +57,8 @@ function sync() {
   // Normal events stay inside the usual window; Featured events may reach further ahead (public feed only).
   const inWindow = ev => ev.start.dateTime.slice(0, 10) < range.endDate;
   const sortFn = (a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title);
-  const events = raw.filter(inWindow).map(ev => normalizeEvent_(ev)).sort(sortFn);
+  // Reserved events are redacted in both feeds: the GitHub Pages site is public, so data.json must not carry the real title either.
+  const events = raw.filter(inWindow).map(ev => redactReserved_(normalizeEvent_(ev))).sort(sortFn);
 
   // Pictures for Featured events: copied to docs/img (only when new) and referenced by path.
   const store = PropertiesService.getScriptProperties();
