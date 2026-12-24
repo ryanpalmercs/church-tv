@@ -1,11 +1,11 @@
 {
- "generatedAt": "2026-12-24T14:40:26.136Z",
+ "generatedAt": "2026-12-24T14:51:46.353Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
  "events": [
   {
-   "title": "Senate Bill 40 Christmas Dinner",
+   "title": "Private Event",
    "start": "2026-12-23T09:00",
    "end": "2026-12-23T12:00",
    "allDay": false,
@@ -52,6 +52,15 @@
    "categories": [
     "Closure",
     "Public"
+   ]
+  },
+  {
+   "title": "Private Event",
+   "start": "2026-12-25T00:00",
+   "end": "2026-12-26T00:00",
+   "allDay": true,
+   "categories": [
+    "Reserved"
    ]
   },
   {
