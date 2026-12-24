@@ -1,19 +1,9 @@
 {
- "generatedAt": "2026-12-23T20:00:28.230Z",
+ "generatedAt": "2026-12-24T14:40:27.263Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
  "events": [
-  {
-   "title": "Senate Bill 40 Christmas Dinner",
-   "start": "2026-12-23T09:00",
-   "end": "2026-12-23T12:00",
-   "allDay": false,
-   "categories": [
-    "Groups"
-   ],
-   "location": "Fellowship Hall"
-  },
   {
    "title": "Wednesday Bible Study",
    "start": "2026-12-23T18:00",
