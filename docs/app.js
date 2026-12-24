@@ -9,10 +9,10 @@
   const VIEW = VIEWS[0];                                   // the first view decides feed, theme and size
   const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 90);
   let viewIdx = 0, fadeNext = false, spotIdx = 0;
-  // The lobby TV takes turns between the lobby screen and full-screen slides (Featured events with a picture,
-  // plus Announcements that are inside their dates). Settings live in config.js under "slides"; ?slides=0 turns it off.
+  // Optional: the lobby TV can take turns between the lobby screen and a full-screen slide per Featured event.
+  // Off by default. Turn it on with ?slides=1 on the lobby address, or slides: { enabled: true } in config.js.
   const SL = C.slides || {};
-  const SLIDES_ON = VIEWS.length === 1 && VIEW === 'lobby' && params.get('slides') !== '0' && SL.enabled !== false;
+  const SLIDES_ON = VIEWS.length === 1 && VIEW === 'lobby' && (params.get('slides') === '1' || (SL.enabled === true && params.get('slides') !== '0'));
   const LOBBY_SECONDS = Math.max(10, Number(params.get('lobbyseconds')) || SL.lobbySeconds || 45);
   const SLIDE_SECONDS = Math.max(5, Number(params.get('slideseconds')) || SL.slideSeconds || 12);
   let screenIdx = 0;
@@ -112,7 +112,7 @@
       const lastDay = e.allDay
         ? addDays(startOfDay(end), sameDay(start, end) ? 0 : -1)
         : startOfDay(new Date(Math.max(start.getTime(), end.getTime() - 1)));
-      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay, featured: !!e.featured, announce: !!e.announce, image: e.image || null };
+      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay, featured: !!e.featured, image: e.image || null };
       ev.key = `${e.title}|${e.start}`;
       ev.multiDay = lastDay > ev.firstDay;
       return ev;
@@ -155,8 +155,7 @@
     }
   }
 
-  // Announcements are slides, not calendar entries, so they never appear in the lists.
-  const eventsOn = d => state.events.filter(e => !e.announce && e.firstDay <= d && e.lastDay >= d);
+  const eventsOn = d => state.events.filter(e => e.firstDay <= d && e.lastDay >= d);
 
   // ------------------------------------------------------------------ weather icons
 
@@ -498,7 +497,7 @@
     state.events.forEach(e => { const k = e.title.toLowerCase(); repeats[k] = (repeats[k] || 0) + 1; });
     const from = addDays(today, 7);
     state.events
-      .filter(e => !e.announce && !e.categories.includes('Reserved'))   // private events only show in This Week
+      .filter(e => !e.categories.includes('Reserved'))   // private events only show in This Week
       .filter(e => e.firstDay >= from && (e.firstDay <= addDays(today, 41) || (e.featured && e.image && dayIndex(today, e.firstDay) <= FEATURE_DAYS)))
       .sort((a, b) => a.start - b.start)
       .forEach(e => {
@@ -526,24 +525,19 @@
     return root;
   }
 
-  /** The screens the lobby TV takes turns on: the lobby view, then one slide per active announcement / featured event. */
+  /** The screens the lobby TV takes turns on (only when slides are switched on): the lobby view, then one slide per featured event. */
   function screens(today) {
-    const now = new Date();
-    const ann = state.events.filter(e => e.announce && e.image && e.start <= now && e.end >= now).sort((x, y) => x.start - y.start);
-    const feat = featuredEvents(today);
-    return [{ seconds: LOBBY_SECONDS }]
-      .concat(ann.map(e => ({ seconds: SLIDE_SECONDS, slide: e, kind: 'announce' })))
-      .concat(feat.map(e => ({ seconds: SLIDE_SECONDS, slide: e, kind: 'featured' })));
+    return [{ seconds: LOBBY_SECONDS }].concat(featuredEvents(today).map(e => ({ seconds: SLIDE_SECONDS, slide: e })));
   }
 
   function renderSlide(scr, today) {
     const e = scr.slide;
-    const root = el('div', 'view view-slide ' + (scr.kind === 'announce' ? 'slide-announce' : 'slide-featured'));
+    const root = el('div', 'view view-slide slide-featured');
     const img = el('img', 'slide-img');
     img.alt = ''; img.src = e.image;
     img.onerror = () => { img.style.visibility = 'hidden'; };
     root.append(img);
-    if (scr.kind === 'featured') {
+    {
       const w = featuredWhen(e, today);
       const body = el('div', 'slide-body');
       const logo = el('img', 'slide-logo'); logo.src = THEME === 'light' && C.logoLight ? C.logoLight : C.logo; logo.alt = C.title;

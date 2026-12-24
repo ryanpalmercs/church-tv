@@ -313,7 +313,6 @@ body:not(.ready) #stage { opacity: 0; }
 /* ---------------------------------------------------------------- slides (lobby rotation) */
 .view-slide { padding: 0; flex-direction: row; align-items: stretch; justify-content: center; background: var(--stage-bg, transparent); }
 .slide-img { height: 100%; object-fit: contain; flex-shrink: 0; }
-.slide-announce .slide-img { width: 100%; }
 .slide-featured .slide-img { width: 1080px; object-fit: cover; }
 .slide-body { flex: 1; min-width: 0; padding: 70px 64px 60px 70px; display: flex; flex-direction: column; justify-content: center; }
 .slide-tag { font-size: 30px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
