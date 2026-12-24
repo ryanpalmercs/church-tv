@@ -9,6 +9,13 @@
   const VIEW = VIEWS[0];                                   // the first view decides feed, theme and size
   const ROTATE_SECONDS = Math.max(10, Number(params.get('rotate')) || 90);
   let viewIdx = 0, fadeNext = false, spotIdx = 0;
+  // The lobby TV takes turns between the lobby screen and full-screen slides (Featured events with a picture,
+  // plus Announcements that are inside their dates). Settings live in config.js under "slides"; ?slides=0 turns it off.
+  const SL = C.slides || {};
+  const SLIDES_ON = VIEWS.length === 1 && VIEW === 'lobby' && params.get('slides') !== '0' && SL.enabled !== false;
+  const LOBBY_SECONDS = Math.max(10, Number(params.get('lobbyseconds')) || SL.lobbySeconds || 45);
+  const SLIDE_SECONDS = Math.max(5, Number(params.get('slideseconds')) || SL.slideSeconds || 12);
+  let screenIdx = 0;
   const FEATURE_DAYS = (C.featured && C.featured.weeks || 12) * 7;     // how far ahead a Featured event is shown
   const SPOT_SECONDS = Math.max(5, (C.featured && C.featured.seconds) || 12);
   const DEMO = params.has('demo');
@@ -105,7 +112,7 @@
       const lastDay = e.allDay
         ? addDays(startOfDay(end), sameDay(start, end) ? 0 : -1)
         : startOfDay(new Date(Math.max(start.getTime(), end.getTime() - 1)));
-      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay, featured: !!e.featured, image: e.image || null };
+      const ev = { title: e.title, start, end, allDay: !!e.allDay, categories: e.categories || [], location: e.location, firstDay: startOfDay(start), lastDay, featured: !!e.featured, announce: !!e.announce, image: e.image || null };
       ev.key = `${e.title}|${e.start}`;
       ev.multiDay = lastDay > ev.firstDay;
       return ev;
@@ -148,7 +155,8 @@
     }
   }
 
-  const eventsOn = d => state.events.filter(e => e.firstDay <= d && e.lastDay >= d);
+  // Announcements are slides, not calendar entries, so they never appear in the lists.
+  const eventsOn = d => state.events.filter(e => !e.announce && e.firstDay <= d && e.lastDay >= d);
 
   // ------------------------------------------------------------------ weather icons
 
@@ -490,7 +498,7 @@
     state.events.forEach(e => { const k = e.title.toLowerCase(); repeats[k] = (repeats[k] || 0) + 1; });
     const from = addDays(today, 7);
     state.events
-      .filter(e => !e.categories.includes('Reserved'))   // private events only show in This Week
+      .filter(e => !e.announce && !e.categories.includes('Reserved'))   // private events only show in This Week
       .filter(e => e.firstDay >= from && (e.firstDay <= addDays(today, 41) || (e.featured && e.image && dayIndex(today, e.firstDay) <= FEATURE_DAYS)))
       .sort((a, b) => a.start - b.start)
       .forEach(e => {
@@ -518,11 +526,48 @@
     return root;
   }
 
+  /** The screens the lobby TV takes turns on: the lobby view, then one slide per active announcement / featured event. */
+  function screens(today) {
+    const now = new Date();
+    const ann = state.events.filter(e => e.announce && e.image && e.start <= now && e.end >= now).sort((x, y) => x.start - y.start);
+    const feat = featuredEvents(today);
+    return [{ seconds: LOBBY_SECONDS }]
+      .concat(ann.map(e => ({ seconds: SLIDE_SECONDS, slide: e, kind: 'announce' })))
+      .concat(feat.map(e => ({ seconds: SLIDE_SECONDS, slide: e, kind: 'featured' })));
+  }
+
+  function renderSlide(scr, today) {
+    const e = scr.slide;
+    const root = el('div', 'view view-slide ' + (scr.kind === 'announce' ? 'slide-announce' : 'slide-featured'));
+    const img = el('img', 'slide-img');
+    img.alt = ''; img.src = e.image;
+    img.onerror = () => { img.style.visibility = 'hidden'; };
+    root.append(img);
+    if (scr.kind === 'featured') {
+      const w = featuredWhen(e, today);
+      const body = el('div', 'slide-body');
+      const logo = el('img', 'slide-logo'); logo.src = THEME === 'light' && C.logoLight ? C.logoLight : C.logo; logo.alt = C.title;
+      body.append(el('div', 'slide-tag', w.away), el('div', 'slide-title', e.title), el('div', 'slide-date', w.date));
+      if (w.time) body.append(el('div', 'slide-time', w.time));
+      if (e.location) body.append(el('div', 'slide-time', e.location));
+      body.append(logo);
+      root.append(body);
+    }
+    return root;
+  }
+
   function render() {
     const today = startOfDay(new Date());
     state.dayKey = keyOf(today);
     const views = { week: renderWeekView, upcoming: renderUpcomingView, lobby: renderLobbyView };
-    const node = views[VIEWS[viewIdx % VIEWS.length]](today);
+    let node;
+    if (SLIDES_ON) {
+      const list = screens(today);
+      const scr = list[screenIdx % list.length];
+      node = scr.slide ? renderSlide(scr, today) : renderLobbyView(today);
+    } else {
+      node = views[VIEWS[viewIdx % VIEWS.length]](today);
+    }
     if (fadeNext) { node.classList.add('view-fade'); fadeNext = false; }
     stage.replaceChildren(node);
     const spotBox = stage.querySelector('.spot');
@@ -570,6 +615,20 @@
     setInterval(tick, 1000);
     setInterval(advanceSpot, SPOT_SECONDS * 1000);
     if (VIEWS.length > 1) setInterval(() => { viewIdx = (viewIdx + 1) % VIEWS.length; fadeNext = true; render(); }, ROTATE_SECONDS * 1000);
+    if (SLIDES_ON) {
+      // Each screen stays up for its own number of seconds, then the next one fades in. With no slides, nothing rotates.
+      const nextScreen = () => {
+        const list = screens(startOfDay(new Date()));
+        const cur = list[screenIdx % list.length];
+        setTimeout(() => {
+          const l2 = screens(startOfDay(new Date()));
+          if (l2.length > 1) { screenIdx = (screenIdx + 1) % l2.length; fadeNext = true; render(); }
+          else if (screenIdx !== 0) { screenIdx = 0; render(); }
+          nextScreen();
+        }, cur.seconds * 1000);
+      };
+      nextScreen();
+    }
     setInterval(async () => { await loadData(); render(); }, C.dataRefreshSeconds * 1000);
     setInterval(async () => { await loadWeather(); render(); }, C.weatherRefreshMinutes * 60000);
     // Nightly full reload (also picks up any code changes pushed to the site).

@@ -36,6 +36,8 @@ const CONFIG = {
   // "Private Event" plus the time and place: the real title, description and categories never leave Microsoft.
   RESERVED_CATEGORY: 'Reserved',
   RESERVED_PUBLIC_TITLE: 'Private Event',
+  // Announcements: a slide on the lobby TV (picture attached, like Featured) shown only between the event's own start and end.
+  ANNOUNCE_CATEGORY: 'Announcement',
   FEATURED_CATEGORY: 'Featured',
   FEATURE_WEEKS: 13,                          // how far ahead to look for Featured events (the lobby shows them 12 weeks out)
   IMAGE_DIR: 'docs/img',
@@ -66,7 +68,7 @@ function sync() {
   const newMap = {};
   const publicEvents = raw
     .filter(ev => inWindow(ev) || isFeatured_(ev))
-    .map(ev => normalizeEvent_(ev, isFeatured_(ev) && !hasEnded_(ev) ? resolveImage_(props, token, ev, oldMap, newMap) : null))
+    .map(ev => normalizeEvent_(ev, (isFeatured_(ev) || isAnnounce_(ev)) && !hasEnded_(ev) ? resolveImage_(props, token, ev, oldMap, newMap) : null))
     .filter(isPublic_)
     .map(redactReserved_)
     .sort(sortFn);
@@ -164,7 +166,7 @@ function setupCategories() {
   const wanted = {
     'Worship': 'preset4', 'Groups': 'preset6', 'Serve': 'preset15', 'Care': 'preset1',
     'Staff': 'preset7', 'Closure': 'preset3', 'AWANA': 'preset0', 'Missions': 'preset5',
-    'Personal': 'preset8', 'Public': 'preset9', 'Hide from TV': 'preset14', 'Reserved': 'preset12',
+    'Personal': 'preset8', 'Public': 'preset9', 'Hide from TV': 'preset14', 'Reserved': 'preset12', 'Announcement': 'preset10',
   };
   const headers = { Authorization: 'Bearer ' + token };
   const listRes = UrlFetchApp.fetch(base, { headers: headers, muteHttpExceptions: true });
@@ -269,6 +271,7 @@ function fetchCalendarView_(token, mailbox, start, end) {
 function isPublic_(e) {
   const cats = e.categories || [];
   if (cats.indexOf(CONFIG.RESERVED_CATEGORY) !== -1) return true;
+  if (cats.indexOf(CONFIG.ANNOUNCE_CATEGORY) !== -1) return true;
   if (cats.indexOf(CONFIG.PUBLIC_CATEGORY) !== -1 || cats.indexOf(CONFIG.FEATURED_CATEGORY) !== -1) return true;
   if (cats.some(c => CONFIG.NEVER_PUBLIC_CATEGORIES.indexOf(c) !== -1)) return false;
   return cats.some(c => CONFIG.AUTO_PUBLIC_CATEGORIES.indexOf(c) !== -1);
@@ -289,6 +292,10 @@ function hasEnded_(ev) {
 
 function isFeatured_(ev) {
   return (ev.categories || []).indexOf(CONFIG.FEATURED_CATEGORY) !== -1 && !isReserved_(ev);
+}
+
+function isAnnounce_(ev) {
+  return (ev.categories || []).indexOf(CONFIG.ANNOUNCE_CATEGORY) !== -1 && !isReserved_(ev);
 }
 
 function isReserved_(ev) {
@@ -316,6 +323,7 @@ function normalizeEvent_(ev, image) {
   const loc = ev.location && ev.location.displayName;
   if (loc) out.location = loc;
   if (isFeatured_(ev)) out.featured = true;
+  if (isAnnounce_(ev)) out.announce = true;
   if (image) out.image = image;
   return out;
 }

@@ -90,7 +90,7 @@
       const s = parse(e.start); let en = parse(e.end||e.start);
       const last = e.allDay ? addDays(sod(en), sod(en) > sod(s) ? -1 : 0) : sod(new Date(Math.max(s, en-1)));
       return {...e, s, en, first: sod(s), last};
-    }).filter(e => e.last >= today && e.first <= end).sort((a,b) => a.s - b.s);
+    }).filter(e => !e.announce && e.last >= today && e.first <= end).sort((a,b) => a.s - b.s);
 
     // Collapse repeats (same title) so "Sunday Worship" doesn't fill the list; show the next occurrence only.
     const seen = new Set();

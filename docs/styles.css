@@ -309,3 +309,16 @@ body:not(.ready) #stage { opacity: 0; }
 
 /* Tell browsers not to auto-darken this page (the page picks its own dark or light theme). */
 :root { color-scheme: only light; }
+
+/* ---------------------------------------------------------------- slides (lobby rotation) */
+.view-slide { padding: 0; flex-direction: row; align-items: stretch; justify-content: center; background: var(--stage-bg, transparent); }
+.slide-img { height: 100%; object-fit: contain; flex-shrink: 0; }
+.slide-announce .slide-img { width: 100%; }
+.slide-featured .slide-img { width: 1080px; object-fit: cover; }
+.slide-body { flex: 1; min-width: 0; padding: 70px 64px 60px 70px; display: flex; flex-direction: column; justify-content: center; }
+.slide-tag { font-size: 30px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+.slide-title { font-size: 84px; font-weight: 800; line-height: 1.06; }
+.slide-date { font-size: 44px; font-weight: 700; margin-top: 30px; }
+.slide-time { font-size: 36px; color: var(--muted); margin-top: 8px; }
+.slide-logo { height: 120px; width: auto; align-self: flex-start; margin-top: 70px; object-fit: contain; }
+body.theme-light .slide-tag { color: #8a6a2a; }
