@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-24T14:55:29.157Z",
+ "generatedAt": "2026-12-24T19:30:26.057Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-20",
  "rangeEnd": "2027-01-31",
@@ -73,8 +73,7 @@
    "categories": [
     "Worship",
     "Public"
-   ],
-   "location": "Sanctuary"
+   ]
   },
   {
    "title": "Sunday School",
@@ -95,7 +94,7 @@
     "Worship",
     "Public"
    ],
-   "location": "Sanctuary"
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Evening Bible Study",
@@ -107,16 +106,6 @@
     "Public"
    ],
    "location": "Sanctuary"
-  },
-  {
-   "title": "Wednesday Bible Study",
-   "start": "2026-12-30T18:00",
-   "end": "2026-12-30T18:30",
-   "allDay": false,
-   "categories": [
-    "Groups",
-    "Public"
-   ]
   },
   {
    "title": "Office Closed (Half Day) - New Years Eve",
