@@ -1,70 +1,9 @@
 {
- "generatedAt": "2026-12-24T19:30:27.643Z",
+ "generatedAt": "2026-12-27T06:00:27.587Z",
  "timezone": "America/Chicago",
- "rangeStart": "2026-12-20",
- "rangeEnd": "2027-01-31",
+ "rangeStart": "2026-12-27",
+ "rangeEnd": "2027-02-07",
  "events": [
-  {
-   "title": "Private Event",
-   "start": "2026-12-23T09:00",
-   "end": "2026-12-23T12:00",
-   "allDay": false,
-   "categories": [
-    "Reserved"
-   ],
-   "location": "Fellowship Hall"
-  },
-  {
-   "title": "Wednesday Bible Study",
-   "start": "2026-12-23T18:00",
-   "end": "2026-12-23T18:30",
-   "allDay": false,
-   "categories": [
-    "Groups",
-    "Public"
-   ]
-  },
-  {
-   "title": "Office Closed (Half Day) - Christmas Eve",
-   "start": "2026-12-24T12:00",
-   "end": "2026-12-24T23:59",
-   "allDay": false,
-   "categories": [
-    "Closure",
-    "Public"
-   ]
-  },
-  {
-   "title": "Christmas Eve Service",
-   "start": "2026-12-24T18:00",
-   "end": "2026-12-24T18:30",
-   "allDay": false,
-   "categories": [
-    "Worship"
-   ],
-   "location": "Fellowship Hall"
-  },
-  {
-   "title": "Office Closed - Christmas Day",
-   "start": "2026-12-25T00:00",
-   "end": "2026-12-26T00:00",
-   "allDay": true,
-   "categories": [
-    "Closure",
-    "Public"
-   ]
-  },
-  {
-   "title": "Christmas Dinner",
-   "start": "2026-12-25T11:00",
-   "end": "2026-12-25T13:00",
-   "allDay": false,
-   "categories": [
-    "Missions",
-    "Public"
-   ],
-   "location": "Fellowship Hall"
-  },
   {
    "title": "Sunday Morning Worship",
    "start": "2026-12-27T08:25",
@@ -431,6 +370,92 @@
    "title": "High School Youth",
    "start": "2027-01-27T18:30",
    "end": "2027-01-27T20:30",
+   "allDay": false,
+   "categories": [
+    "Youth",
+    "Public"
+   ],
+   "location": "Fellowship Hall"
+  },
+  {
+   "title": "Sunday Morning Worship",
+   "start": "2027-01-31T08:25",
+   "end": "2027-01-31T09:25",
+   "allDay": false,
+   "categories": [
+    "Worship",
+    "Public"
+   ],
+   "location": "Sanctuary"
+  },
+  {
+   "title": "Sunday School",
+   "start": "2027-01-31T09:30",
+   "end": "2027-01-31T10:15",
+   "allDay": false,
+   "categories": [
+    "Groups",
+    "Public"
+   ]
+  },
+  {
+   "title": "Sunday Morning Worship",
+   "start": "2027-01-31T10:30",
+   "end": "2027-01-31T11:30",
+   "allDay": false,
+   "categories": [
+    "Worship",
+    "Public"
+   ],
+   "location": "Sanctuary"
+  },
+  {
+   "title": "Sunday Evening Bible Study",
+   "start": "2027-01-31T18:00",
+   "end": "2027-01-31T18:30",
+   "allDay": false,
+   "categories": [
+    "Groups",
+    "Public"
+   ],
+   "location": "Sanctuary"
+  },
+  {
+   "title": "AWANA",
+   "start": "2027-02-03T17:30",
+   "end": "2027-02-03T19:30",
+   "allDay": false,
+   "categories": [
+    "AWANA",
+    "Public"
+   ],
+   "location": "Sanctuary"
+  },
+  {
+   "title": "Middle School Youth",
+   "start": "2027-02-03T17:30",
+   "end": "2027-02-03T19:30",
+   "allDay": false,
+   "categories": [
+    "Youth",
+    "Public"
+   ],
+   "location": "Fellowship Hall"
+  },
+  {
+   "title": "Wednesday Bible Study",
+   "start": "2027-02-03T18:00",
+   "end": "2027-02-03T18:30",
+   "allDay": false,
+   "categories": [
+    "Groups",
+    "Public"
+   ]
+  },
+  {
+   "title": "High School Youth",
+   "start": "2027-02-03T18:30",
+   "end": "2027-02-03T20:30",
    "allDay": false,
    "categories": [
     "Youth",
