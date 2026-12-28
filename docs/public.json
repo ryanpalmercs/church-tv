@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T21:10:27.598Z",
+ "generatedAt": "2026-12-28T21:15:27.769Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -118,6 +118,16 @@
     "Groups",
     "Public"
    ]
+  },
+  {
+   "title": "Private Event",
+   "start": "2027-01-09T08:00",
+   "end": "2027-01-09T13:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Morning Worship",
