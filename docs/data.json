@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T21:05:26.727Z",
+ "generatedAt": "2026-12-28T21:10:26.356Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -75,11 +75,12 @@
    ]
   },
   {
-   "title": "Fellowship Hal in use",
-   "start": "2027-01-02T00:00",
-   "end": "2027-01-03T00:00",
-   "allDay": true,
-   "categories": []
+   "title": "Fellowship Hall in use",
+   "start": "2027-01-02T15:00",
+   "end": "2027-01-02T18:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Morning Worship",
@@ -133,6 +134,14 @@
     "Groups",
     "Public"
    ]
+  },
+  {
+   "title": "Fellowship Hall in use",
+   "start": "2027-01-09T08:00",
+   "end": "2027-01-09T13:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Morning Worship",
@@ -262,6 +271,14 @@
     "Public"
    ],
    "location": "Sanctuary"
+  },
+  {
+   "title": "Fellowship Hall in Use",
+   "start": "2027-01-19T08:00",
+   "end": "2027-01-19T16:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
   },
   {
    "title": "AWANA",
