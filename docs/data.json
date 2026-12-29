@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:00:26.226Z",
+ "generatedAt": "2026-12-29T17:10:26.395Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -136,6 +136,14 @@
    "allDay": false,
    "categories": [],
    "location": "Room 106"
+  },
+  {
+   "title": "Deacons' Meeting",
+   "start": "2027-01-04T19:00",
+   "end": "2027-01-04T20:30",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Wednesday Bible Study",
@@ -509,6 +517,14 @@
    "allDay": false,
    "categories": [],
    "location": "Room 106"
+  },
+  {
+   "title": "Deacons' Meeting",
+   "start": "2027-02-01T19:00",
+   "end": "2027-02-01T20:30",
+   "allDay": false,
+   "categories": [],
+   "location": "Fellowship Hall"
   },
   {
    "title": "AWANA",
