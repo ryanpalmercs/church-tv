@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T21:15:27.769Z",
+ "generatedAt": "2026-12-29T07:25:28.752Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -47,6 +47,16 @@
    "location": "Sanctuary"
   },
   {
+   "title": "Private Event",
+   "start": "2026-12-29T10:00",
+   "end": "2026-12-29T12:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
+  },
+  {
    "title": "Office Closed (Half Day) - New Years Eve",
    "start": "2026-12-31T12:00",
    "end": "2026-12-31T23:59",
@@ -65,6 +75,16 @@
     "Closure",
     "Public"
    ]
+  },
+  {
+   "title": "Private Event",
+   "start": "2027-01-02T15:00",
+   "end": "2027-01-02T18:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Morning Worship",
@@ -257,6 +277,16 @@
     "Public"
    ],
    "location": "Sanctuary"
+  },
+  {
+   "title": "Private Event",
+   "start": "2027-01-19T08:00",
+   "end": "2027-01-19T16:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "AWANA",
