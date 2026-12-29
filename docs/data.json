@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:20:26.408Z",
+ "generatedAt": "2026-12-29T17:35:27.321Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -158,6 +158,14 @@
    ]
   },
   {
+   "title": "Park Piecemakers",
+   "start": "2027-01-08T09:00",
+   "end": "2027-01-08T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Room 106"
+  },
+  {
    "title": "Private Event",
    "start": "2027-01-09T08:00",
    "end": "2027-01-09T13:00",
@@ -271,6 +279,14 @@
    "location": "Fellowship Hall"
   },
   {
+   "title": "Park Piecemakers",
+   "start": "2027-01-15T09:00",
+   "end": "2027-01-15T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Room 106"
+  },
+  {
    "title": "Sunday Morning Worship",
    "start": "2027-01-17T08:25",
    "end": "2027-01-17T09:25",
@@ -373,6 +389,14 @@
     "Public"
    ],
    "location": "Fellowship Hall"
+  },
+  {
+   "title": "Park Piecemakers",
+   "start": "2027-01-22T09:00",
+   "end": "2027-01-22T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Room 106"
   },
   {
    "title": "Sunday Morning Worship",
@@ -479,6 +503,14 @@
    "location": "Fellowship Hall"
   },
   {
+   "title": "Park Piecemakers",
+   "start": "2027-01-29T09:00",
+   "end": "2027-01-29T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Room 106"
+  },
+  {
    "title": "Sunday Morning Worship",
    "start": "2027-01-31T08:25",
    "end": "2027-01-31T09:25",
@@ -581,6 +613,14 @@
     "Public"
    ],
    "location": "Fellowship Hall"
+  },
+  {
+   "title": "Park Piecemakers",
+   "start": "2027-02-05T09:00",
+   "end": "2027-02-05T12:00",
+   "allDay": false,
+   "categories": [],
+   "location": "Room 106"
   }
  ]
 }
