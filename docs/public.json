@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T17:35:28.671Z",
+ "generatedAt": "2026-12-29T17:40:30.573Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -131,13 +131,23 @@
   },
   {
    "title": "Private Event",
+   "start": "2027-01-04T10:00",
+   "end": "2027-01-04T11:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
+  },
+  {
+   "title": "Private Event",
    "start": "2027-01-04T19:00",
    "end": "2027-01-04T20:30",
    "allDay": false,
    "categories": [
     "Reserved"
    ],
-   "location": "Microsoft Teams Meeting"
+   "location": "Microsoft Teams Meeting; Kitchen"
   },
   {
    "title": "Wednesday Bible Study",
