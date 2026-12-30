@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T18:40:27.551Z",
+ "generatedAt": "2026-12-30T18:45:27.908Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -135,6 +135,16 @@
    "allDay": false,
    "categories": [
     "Groups"
+   ],
+   "location": "Room 106"
+  },
+  {
+   "title": "Private Event",
+   "start": "2027-01-06T11:00",
+   "end": "2027-01-06T12:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
    ],
    "location": "Room 106"
   },
