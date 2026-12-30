@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T18:05:26.495Z",
+ "generatedAt": "2026-12-30T04:00:26.337Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -147,16 +147,6 @@
     "Reserved"
    ],
    "location": "Microsoft Teams Meeting; Kitchen"
-  },
-  {
-   "title": "Wednesday Bible Study",
-   "start": "2027-01-06T18:00",
-   "end": "2027-01-06T18:30",
-   "allDay": false,
-   "categories": [
-    "Groups",
-    "Public"
-   ]
   },
   {
    "title": "Park Piecemakers",
