@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T04:00:26.337Z",
+ "generatedAt": "2026-12-30T17:40:27.986Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -139,13 +139,11 @@
    "location": "Room 106"
   },
   {
-   "title": "Private Event",
+   "title": "Deacons' Meeting",
    "start": "2027-01-04T19:00",
    "end": "2027-01-04T20:30",
    "allDay": false,
-   "categories": [
-    "Reserved"
-   ],
+   "categories": [],
    "location": "Microsoft Teams Meeting; Kitchen"
   },
   {
@@ -569,13 +567,11 @@
    "location": "Room 106"
   },
   {
-   "title": "Private Event",
+   "title": "Deacons' Meeting",
    "start": "2027-02-01T19:00",
    "end": "2027-02-01T20:30",
    "allDay": false,
-   "categories": [
-    "Reserved"
-   ],
+   "categories": [],
    "location": "Fellowship Hall"
   },
   {
