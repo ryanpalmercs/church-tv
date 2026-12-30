@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T18:40:26.274Z",
+ "generatedAt": "2026-12-30T18:45:26.656Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -147,11 +147,14 @@
    "location": "Microsoft Teams Meeting; Kitchen"
   },
   {
-   "title": "Staff Meeting",
-   "start": "2027-01-06T00:00",
-   "end": "2027-01-07T00:00",
-   "allDay": true,
-   "categories": []
+   "title": "Private Event",
+   "start": "2027-01-06T11:00",
+   "end": "2027-01-06T12:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Room 106"
   },
   {
    "title": "Park Piecemakers",
