@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-30T18:45:26.656Z",
+ "generatedAt": "2026-12-30T20:35:27.090Z",
  "timezone": "America/Chicago",
  "rangeStart": "2026-12-27",
  "rangeEnd": "2027-02-07",
@@ -290,6 +290,16 @@
     "Groups"
    ],
    "location": "Room 106"
+  },
+  {
+   "title": "Private Event",
+   "start": "2027-01-16T13:00",
+   "end": "2027-01-16T16:00",
+   "allDay": false,
+   "categories": [
+    "Reserved"
+   ],
+   "location": "Fellowship Hall"
   },
   {
    "title": "Sunday Morning Worship",
